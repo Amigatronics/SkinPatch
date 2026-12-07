@@ -1,4 +1,4 @@
-SkinPatch 1.4 - skórki okien dla AmigaOS 3.x
+SkinPatch 1.5 - skórki okien dla AmigaOS 3.x
 ============================================
 
 Isra Ortuno (Gogeta) - Amigatronics
@@ -40,7 +40,7 @@ Otwórz SYS:Prefs/SkinPrefs, aby wybraæ:
 
   Skórki                  u¿ywana skórka, z podgl±dem
   Wysoko¶æ paska tytu³u   "Automatyczna" u¿ywa wysoko¶ci paska
-                          Workbencha; ka¿da skórka ma grafiki od 11 do 24
+                          Workbencha; ka¿da skórka ma grafiki od 11 do 32
   W³±czone                odznacz, aby wy³±czyæ SkinPatch
   Wszystkie ekrany        skórki na wszystkich ekranach, nie tylko na
                           Workbenchu

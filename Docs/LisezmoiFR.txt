@@ -1,4 +1,4 @@
-SkinPatch 1.4 - skins de fenêtres pour AmigaOS 3.x
+SkinPatch 1.5 - skins de fenêtres pour AmigaOS 3.x
 ==================================================
 
 Isra Ortuño (Gogeta) - Amigatronics
@@ -41,7 +41,7 @@ Ouvrez SYS:Prefs/SkinPrefs pour choisir :
 
   Skins                   le skin utilisé, avec aperçu
   Hauteur barre de titre  "Automatique" utilise la hauteur de la barre du
-                          Workbench ; chaque skin a des images de 11 à 24
+                          Workbench ; chaque skin a des images de 11 à 32
   Activé                  décochez pour désactiver SkinPatch
   Tous les écrans         skins sur tous les écrans, pas seulement le
                           Workbench

@@ -1,4 +1,4 @@
-SkinPatch 1.4 - skins de xanelas para AmigaOS 3.x
+SkinPatch 1.5 - skins de xanelas para AmigaOS 3.x
 =================================================
 
 Isra Ortuño (Gogeta) - Amigatronics
@@ -40,7 +40,7 @@ Abre SYS:Prefs/SkinPrefs para escoller:
 
   Skins                   a skin que se usa, con vista previa
   Altura da barra         "Automática" usa a altura da barra do
-                          Workbench; cada skin trae debuxos de 11 a 24
+                          Workbench; cada skin trae debuxos de 11 a 32
   Activado                desmárcao para desactivar SkinPatch
   Todas as pantallas      skins en todas as pantallas, non só no
                           Workbench

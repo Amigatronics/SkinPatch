@@ -1,4 +1,4 @@
-SkinPatch 1.4 - skin per le finestre di AmigaOS 3.x
+SkinPatch 1.5 - skin per le finestre di AmigaOS 3.x
 ===================================================
 
 Isra Ortuño (Gogeta) - Amigatronics
@@ -41,7 +41,7 @@ Apri SYS:Prefs/SkinPrefs per scegliere:
 
   Skin                   la skin da usare, con anteprima
   Altezza barra titolo   "Automatica" usa l'altezza della barra del
-                         Workbench; ogni skin ha immagini da 11 a 24
+                         Workbench; ogni skin ha immagini da 11 a 32
   Attivo                 togli la spunta per disattivare SkinPatch
   Tutti gli schermi      skin su tutti gli schermi, non solo il Workbench
   Bordo                  spessore dei bordi delle nuove finestre

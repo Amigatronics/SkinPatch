@@ -1,4 +1,4 @@
-SkinPatch 1.4 - skins de finestres per a AmigaOS 3.x
+SkinPatch 1.5 - skins de finestres per a AmigaOS 3.x
 ====================================================
 
 Isra Ortuño (Gogeta) - Amigatronics
@@ -40,7 +40,7 @@ Obre SYS:Prefs/SkinPrefs per triar:
 
   Skins                   la skin que es fa servir, amb vista prèvia
   Alçada de la barra      "Automàtica" fa servir l'alçada de la barra del
-                          Workbench; cada skin té dibuixos de 11 a 24
+                          Workbench; cada skin té dibuixos de 11 a 32
   Activat                 desmarca'l per desactivar SkinPatch
   Totes les pantalles     skins a totes les pantalles, no només al
                           Workbench

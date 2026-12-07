@@ -1,4 +1,4 @@
-SkinPatch 1.4 - Fenster-Skins für AmigaOS 3.x
+SkinPatch 1.5 - Fenster-Skins für AmigaOS 3.x
 =============================================
 
 Isra Ortuño (Gogeta) - Amigatronics
@@ -42,7 +42,7 @@ SkinPrefs
   Skins                  der verwendete Skin, mit Vorschau
   Höhe der Titelleiste   "Automatisch" verwendet die Höhe der
                          Workbench-Titelleiste; jeder Skin hat Grafiken
-                         für 11 bis 24
+                         für 11 bis 32
   Aktiviert              abwählen, um SkinPatch auszuschalten
   Alle Bildschirme       Skins auf allen Bildschirmen, nicht nur Workbench
   Rahmen                 Breite der Rahmen neuer Fenster

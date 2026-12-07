@@ -1,4 +1,4 @@
-SkinPatch 1.4 - skins de ventanas para AmigaOS 3.x
+SkinPatch 1.5 - skins de ventanas para AmigaOS 3.x
 ==================================================
 
 Isra Ortuño (Gogeta) - Amigatronics
@@ -40,7 +40,7 @@ Abre SYS:Prefs/SkinPrefs para elegir:
 
   Skins                   la skin que se usa, con vista previa
   Altura de la barra      "Automática" usa la altura de la barra del
-                          Workbench; cada skin trae dibujos para 11 a 24
+                          Workbench; cada skin trae dibujos para 11 a 32
   Activado                desmárcalo para desactivar SkinPatch
   Todas las pantallas     skins en todas las pantallas, no solo Workbench
   Marco                   ancho de los marcos de las ventanas nuevas

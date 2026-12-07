@@ -1,4 +1,4 @@
-SkinPatch 1.4 - AmigaOS 3.x-ko leihoen azalak
+SkinPatch 1.5 - AmigaOS 3.x-ko leihoen azalak
 =============================================
 
 Isra Ortuño (Gogeta) - Amigatronics
@@ -43,7 +43,7 @@ Ireki SYS:Prefs/SkinPrefs hauek aukeratzeko:
   Azalak                   erabiltzen den azala, aurrebistarekin
   Titulu-barraren altuera  "Automatikoa"-k Workbench-eko barraren
                            altuera erabiltzen du; azal bakoitzak 11tik
-                           24rako irudiak ditu
+                           32rako irudiak ditu
   Gaituta                  kendu marka SkinPatch desgaitzeko
   Pantaila guztiak         azalak pantaila guztietan, ez Workbench-en
                            bakarrik

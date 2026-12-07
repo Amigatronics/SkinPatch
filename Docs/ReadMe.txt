@@ -1,4 +1,4 @@
-SkinPatch 1.4 - window skins for AmigaOS 3.x
+SkinPatch 1.5 - window skins for AmigaOS 3.x
 ============================================
 
 Made by Isra Ortuño (Gogeta) - Amigatronics
@@ -29,6 +29,22 @@ Two skins are included:
   OfourBlack  a dark version of Ofour: black title bar and frames on
               the active window, inactive windows as in Ofour
 
+
+What's new in 1.5
+-----------------
+  - AmigaOS 4 style border gadgets: the scroll arrows sit in small
+    boxes and the size gadget is an outlined triangle; on Workbench
+    windows the arrows are placed as in AmigaOS 4 (square, above and to
+    the left of the size gadget) and the right and bottom frames have
+    the same width
+  - the title bar height chosen in SkinPrefs now really sets the height
+    of the title bars of new windows (11 to 32), with the gadgets at
+    full height, whatever the Workbench font
+  - AmigaOS 4 style disk fill gauge: light grey tube with tick marks
+  - fixed: after resizing a window on an RTG screen, a dotted pattern
+    could stay over the scroll arrows or the title bar gadgets
+  - OfourBlack: the gadgets of inactive windows are light grey, like
+    their frames
 
 What's new in 1.4
 -----------------
@@ -107,7 +123,8 @@ Open SYS:Prefs/SkinPrefs to choose:
 
   Skins             the skin to use, with a preview
   Title bar height  "Automatic" uses the height of your Workbench title
-                    bar; each skin has graphics for heights 11 to 24
+                    bar; a number makes the title bars of new windows
+                    that tall (11 to 32), whatever the screen font
   Enabled           uncheck it to turn SkinPatch off
   All screens       skin windows on every screen, not only Workbench
   Frame             width of the window frames for windows opened from
@@ -139,7 +156,7 @@ Shell usage
 Skins
 -----
 A skin is a drawer in SYS:Prefs/Skins with one sub-drawer per title bar
-height (11 ... 24). Each one holds IFF ILBM images; every image has
+height (11 ... 32). Each one holds IFF ILBM images; every image has
 three frames side by side: [normal][pressed][inactive window].
 
   close.iff depth.iff zoom.iff iconify.iff  title bar gadgets
