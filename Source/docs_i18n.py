@@ -9,7 +9,7 @@ CREDIT = ("Isra Ortuño (Gogeta) - Amigatronics\n"
 
 DOCS = {}
 
-DOCS['LeemeES.txt'] = ('latin-1', """SkinPatch 1.4 - skins de ventanas para AmigaOS 3.x
+DOCS['LeemeES.txt'] = ('latin-1', """SkinPatch 1.5 - skins de ventanas para AmigaOS 3.x
 ==================================================
 
 {credit}
@@ -48,7 +48,7 @@ Abre SYS:Prefs/SkinPrefs para elegir:
 
   Skins                   la skin que se usa, con vista previa
   Altura de la barra      "Automática" usa la altura de la barra del
-                          Workbench; cada skin trae dibujos para 11 a 24
+                          Workbench; cada skin trae dibujos para 11 a 32
   Activado                desmárcalo para desactivar SkinPatch
   Todas las pantallas     skins en todas las pantallas, no solo Workbench
   Marco                   ancho de los marcos de las ventanas nuevas
@@ -81,7 +81,7 @@ si te gusta, escríbele un correo). OfourBlack es una versión recoloreada
 de Ofour; todo el mérito del diseño original es de Oliver Hummel.
 """)
 
-DOCS['LiesmichDE.txt'] = ('latin-1', """SkinPatch 1.4 - Fenster-Skins für AmigaOS 3.x
+DOCS['LiesmichDE.txt'] = ('latin-1', """SkinPatch 1.5 - Fenster-Skins für AmigaOS 3.x
 =============================================
 
 {credit}
@@ -122,7 +122,7 @@ SkinPrefs
   Skins                  der verwendete Skin, mit Vorschau
   Höhe der Titelleiste   "Automatisch" verwendet die Höhe der
                          Workbench-Titelleiste; jeder Skin hat Grafiken
-                         für 11 bis 24
+                         für 11 bis 32
   Aktiviert              abwählen, um SkinPatch auszuschalten
   Alle Bildschirme       Skins auf allen Bildschirmen, nicht nur Workbench
   Rahmen                 Breite der Rahmen neuer Fenster
@@ -155,7 +155,7 @@ Ihnen gefällt, schreiben Sie ihm eine Mail). OfourBlack ist eine
 umgefärbte Version von Ofour; die Grafiken stammen von Oliver Hummel.
 """)
 
-DOCS['LeggimiIT.txt'] = ('latin-1', """SkinPatch 1.4 - skin per le finestre di AmigaOS 3.x
+DOCS['LeggimiIT.txt'] = ('latin-1', """SkinPatch 1.5 - skin per le finestre di AmigaOS 3.x
 ===================================================
 
 {credit}
@@ -195,7 +195,7 @@ Apri SYS:Prefs/SkinPrefs per scegliere:
 
   Skin                   la skin da usare, con anteprima
   Altezza barra titolo   "Automatica" usa l'altezza della barra del
-                         Workbench; ogni skin ha immagini da 11 a 24
+                         Workbench; ogni skin ha immagini da 11 a 32
   Attivo                 togli la spunta per disattivare SkinPatch
   Tutti gli schermi      skin su tutti gli schermi, non solo il Workbench
   Bordo                  spessore dei bordi delle nuove finestre
@@ -228,7 +228,7 @@ se ti piace, mandagli una e-mail). OfourBlack è una versione ricolorata
 di Ofour; tutto il merito della grafica originale è di Oliver Hummel.
 """)
 
-DOCS['LisezmoiFR.txt'] = ('latin-1', """SkinPatch 1.4 - skins de fenêtres pour AmigaOS 3.x
+DOCS['LisezmoiFR.txt'] = ('latin-1', """SkinPatch 1.5 - skins de fenêtres pour AmigaOS 3.x
 ==================================================
 
 {credit}
@@ -268,7 +268,7 @@ Ouvrez SYS:Prefs/SkinPrefs pour choisir :
 
   Skins                   le skin utilisé, avec aperçu
   Hauteur barre de titre  "Automatique" utilise la hauteur de la barre du
-                          Workbench ; chaque skin a des images de 11 à 24
+                          Workbench ; chaque skin a des images de 11 à 32
   Activé                  décochez pour désactiver SkinPatch
   Tous les écrans         skins sur tous les écrans, pas seulement le
                           Workbench
@@ -302,7 +302,7 @@ s'il vous plaît, envoyez-lui un e-mail). OfourBlack est une version
 recolorée d'Ofour ; tout le mérite du graphisme revient à Oliver Hummel.
 """)
 
-DOCS['CzytajPL.txt'] = ('iso-8859-2', """SkinPatch 1.4 - skórki okien dla AmigaOS 3.x
+DOCS['CzytajPL.txt'] = ('iso-8859-2', """SkinPatch 1.5 - skórki okien dla AmigaOS 3.x
 ============================================
 
 {credit}
@@ -341,7 +341,7 @@ Otwórz SYS:Prefs/SkinPrefs, aby wybrać:
 
   Skórki                  używana skórka, z podglądem
   Wysokość paska tytułu   "Automatyczna" używa wysokości paska
-                          Workbencha; każda skórka ma grafiki od 11 do 24
+                          Workbencha; każda skórka ma grafiki od 11 do 32
   Włączone                odznacz, aby wyłączyć SkinPatch
   Wszystkie ekrany        skórki na wszystkich ekranach, nie tylko na
                           Workbenchu
@@ -376,7 +376,7 @@ przekolorowana wersja Ofour; cała zasługa za grafikę należy do Olivera
 Hummela.
 """)
 
-DOCS['LlegeixmeCA.txt'] = ('latin-1', """SkinPatch 1.4 - skins de finestres per a AmigaOS 3.x
+DOCS['LlegeixmeCA.txt'] = ('latin-1', """SkinPatch 1.5 - skins de finestres per a AmigaOS 3.x
 ====================================================
 
 {credit}
@@ -415,7 +415,7 @@ Obre SYS:Prefs/SkinPrefs per triar:
 
   Skins                   la skin que es fa servir, amb vista prèvia
   Alçada de la barra      "Automàtica" fa servir l'alçada de la barra del
-                          Workbench; cada skin té dibuixos de 11 a 24
+                          Workbench; cada skin té dibuixos de 11 a 32
   Activat                 desmarca'l per desactivar SkinPatch
   Totes les pantalles     skins a totes les pantalles, no només al
                           Workbench
@@ -449,7 +449,7 @@ si t'agrada, envia-li un correu). OfourBlack és una versió recolorida
 d'Ofour; tot el mèrit del disseny original és d'Oliver Hummel.
 """)
 
-DOCS['IrakurriEU.txt'] = ('latin-1', """SkinPatch 1.4 - AmigaOS 3.x-ko leihoen azalak
+DOCS['IrakurriEU.txt'] = ('latin-1', """SkinPatch 1.5 - AmigaOS 3.x-ko leihoen azalak
 =============================================
 
 {credit}
@@ -491,7 +491,7 @@ Ireki SYS:Prefs/SkinPrefs hauek aukeratzeko:
   Azalak                   erabiltzen den azala, aurrebistarekin
   Titulu-barraren altuera  "Automatikoa"-k Workbench-eko barraren
                            altuera erabiltzen du; azal bakoitzak 11tik
-                           24rako irudiak ditu
+                           32rako irudiak ditu
   Gaituta                  kendu marka SkinPatch desgaitzeko
   Pantaila guztiak         azalak pantaila guztietan, ez Workbench-en
                            bakarrik
@@ -526,7 +526,7 @@ birkoloreztatua da; jatorrizko diseinuaren merezimendu guztia Oliver
 Hummel-ena da.
 """)
 
-DOCS['LeameGL.txt'] = ('latin-1', """SkinPatch 1.4 - skins de xanelas para AmigaOS 3.x
+DOCS['LeameGL.txt'] = ('latin-1', """SkinPatch 1.5 - skins de xanelas para AmigaOS 3.x
 =================================================
 
 {credit}
@@ -565,7 +565,7 @@ Abre SYS:Prefs/SkinPrefs para escoller:
 
   Skins                   a skin que se usa, con vista previa
   Altura da barra         "Automática" usa a altura da barra do
-                          Workbench; cada skin trae debuxos de 11 a 24
+                          Workbench; cada skin trae debuxos de 11 a 32
   Activado                desmárcao para desactivar SkinPatch
   Todas as pantallas      skins en todas as pantallas, non só no
                           Workbench

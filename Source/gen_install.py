@@ -2,7 +2,7 @@
 """Genera el script Install de SkinPatch con selector de 9 idiomas.
 Uso: python3 gen_install.py <fichero de salida>"""
 import sys
-VER = '1.4'
+VER = '1.5'
 # orden del selector: (directorio de catalogo / @language, nombre, codificacion)
 LANGS = [('english', 'English', 'latin-1'), ('español', 'Español', 'latin-1'),
          ('deutsch', 'Deutsch', 'latin-1'), ('italiano', 'Italiano', 'latin-1'),

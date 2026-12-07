@@ -46,6 +46,8 @@ Main:
 	move.l #-1,DirtySig
 	move.l #-1,TitlePen                ; codigo de retorno
 	move.l #-1,TubePen
+	move.l #-1,OutPen
+	move.l #-1,TickPen
 	move.l #-1,TitlePenW
 	move.l SysBase,%a6
 	lea DosName,%a1
@@ -275,19 +277,23 @@ Main:
 	move.l #1,%d0
 	lsl.l %d1,%d0
 	or.l #0x1000,%d0              ; + SIGBREAKF_CTRL_C
-	or.l (DirtyMask,%pc),%d0      ; + barras pendientes de repintar
-	or.l (TimerMask,%pc),%d0      ; + temporizador
+	.short 0x80B9            ; or.l DirtyMask,%d0
+	.long DirtyMask      ; + barras pendientes de repintar
+	.short 0x80B9            ; or.l TimerMask,%d0
+	.long TimerMask      ; + temporizador
 	move.l SysBase,%a6
 	LVO -318                      ; Wait
 	move.l %d0,%d5
 	move.l #0,%d4                 ; salir?
 	move.l %d5,%d0
-	and.l (TimerMask,%pc),%d0
+	.short 0xC0B9            ; and.l TimerMask,%d0
+	.long TimerMask
 	beq .Lm_notimer
 	jsr TimerTick
 .Lm_notimer:
 	move.l %d5,%d0
-	and.l (DirtyMask,%pc),%d0
+	.short 0xC0B9            ; and.l DirtyMask,%d0
+	.long DirtyMask
 	beq .Lm_msgs
 	jsr ProcessDirty
 .Lm_msgs:
@@ -523,7 +529,26 @@ Main:
 	move.l GfxBase,%a6
 	LVO -948
 	move.l #-1,TubePen
+	move.l OutPen,%d0
+	bmi .Lm_nopent
+	move.l WBScreen,%d1
+	beq .Lm_nopent
+	move.l %d1,%a0
+	move.l (48,%a0),%a0
+	move.l GfxBase,%a6
+	LVO -948
+	move.l #-1,OutPen
 .Lm_nopent:
+	move.l TickPen,%d0
+	bmi .Lm_nopenk
+	move.l WBScreen,%d1
+	beq .Lm_nopenk
+	move.l %d1,%a0
+	move.l (48,%a0),%a0
+	move.l GfxBase,%a6
+	LVO -948
+	move.l #-1,TickPen
+.Lm_nopenk:
 	lea BankA,%a2
 	jsr FreeBank
 	lea BankB,%a2
@@ -544,6 +569,11 @@ Main:
 	move.b OrigBor+1,(37,%a0)
 	move.b OrigBor+2,(38,%a0)
 .Lm_nobor:
+	move.l TopSet,%d1
+	beq .Lm_notop
+	move.l WBScreen,%a0
+	move.b OrigBor+3,(35,%a0)
+.Lm_notop:
 .Lm_noscr:
 	move.l ExitLock,%d0
 	beq .Lm_nounl
@@ -639,15 +669,23 @@ DoReload:
 	and.l #2,%d1                  ; desactivado en SkinPrefs: sin skin
 	beq .Lrl_on
 	move.l #1,Disabled
+	move.l #0,TitleOv
+	move.l #0,%d0
+	jsr SetTop                    ; barra de titulo original
 	bra .Lrl_load
 .Lrl_on:
 	move.b PrefsBuf+PR_NAME,%d0
 	beq .Lrl_load
+	; la altura elegida cambia de verdad la barra de titulo (como VisualPrefs)
 	move.l PrefsBuf+PR_HEIGHT,%d0
-	bne .Lrl_h
+	jsr SetTop
+	move.l #0,TitleOv
+	move.l PrefsBuf+PR_HEIGHT,%d0
+	beq .Lrl_auto
+	move.l TitleH,TitleOv
+.Lrl_auto:
 	move.l WBScreen,%a0
-	jsr AutoHeight
-.Lrl_h:
+	jsr AutoHeight                ; altura real de la barra
 	lea PrefsBuf+PR_NAME,%a0
 	jsr ResolveSkinDir
 	cmpi.l #0,%d0
@@ -793,6 +831,8 @@ ForgetPens:
 	move.l #-1,TitlePen
 	move.l #-1,TitlePenW
 	move.l #-1,TubePen
+	move.l #-1,OutPen
+	move.l #-1,TickPen
 	move.l #-1,TubeRGB
 	lea BankA,%a2
 	jsr ForgetBank
@@ -839,6 +879,7 @@ Rebind:
 	LVO -840                      ; (blanco)
 	move.l %d0,TitlePenW
 	move.b (36,%a3),OrigBor       ; bordes de la pantalla nueva
+	move.l #0,TopSet
 	move.b (37,%a3),OrigBor+1
 	move.b (38,%a3),OrigBor+2
 	lea SnapCur,%a1
@@ -939,7 +980,7 @@ TubeCheck:
 	lsl.l #8,%d0
 	or.l %d7,%d0
 	move.l %d0,DbgFrWH            ; ancho << 16 | fila
-	move.l #-1,%d4                ; brillo del color mas claro visto
+	move.l #9999,%d4              ; brillo del color mas oscuro visto
 	move.l #0,%d5                 ; i = 0..7
 .Ltc2_px:
 	move.l %d6,%d0                ; x = ancho * i / 8
@@ -957,7 +998,7 @@ TubeCheck:
 	move.l #1,%d1
 	lea (104,%sp),%a1
 	LVO -900                      ; GetRGB32
-	; quedarse con el color mas claro (la cara del marco, no sus bordes)
+	; quedarse con el color mas oscuro (el contorno del marco)
 	move.l #0,%d0
 	move.l #0,%d1
 	move.b (104,%sp),%d1
@@ -967,7 +1008,7 @@ TubeCheck:
 	move.b (112,%sp),%d1
 	add.l %d1,%d0
 	cmp.l %d4,%d0
-	ble .Ltc2_dbg
+	bge .Ltc2_dbg
 	move.l %d0,%d4
 	move.l #0,%d0
 	move.b (104,%sp),%d0
@@ -988,29 +1029,11 @@ TubeCheck:
 	add.l #1,%d5
 	cmpi.l #8,%d5
 	blt .Ltc2_px
-	; marco claro: ese color al 70% (* 179 / 256); marco oscuro (skins
-	; negras): mezclado con un 35% de blanco, para que el tubo se vea
-	move.l #0,%d3
-	cmpi.l #240,%d4               ; r+g+b del color mas claro
-	bge .Ltc2_light
-	move.l #1,%d3
-.Ltc2_light:
+	; en 32 bits replicados
 	lea (116,%sp),%a0
 	move.l #3,%d1
 .Ltc2_c:
 	move.l (%a0),%d0
-	cmpi.l #0,%d3
-	bne .Ltc2_dk
-	.short 0xC0FC,179             ; mulu.w #179,d0
-	lsr.l #8,%d0
-	bra .Ltc2_rep
-.Ltc2_dk:
-	move.l #255,%d2
-	sub.l %d0,%d2
-	.short 0xC4FC,90              ; mulu.w #90,d2
-	lsr.l #8,%d2
-	add.l %d2,%d0
-.Ltc2_rep:
 	move.l %d0,%d2
 	lsl.l #8,%d2
 	or.l %d2,%d0
@@ -1024,13 +1047,16 @@ TubeCheck:
 .Ltc2_none:
 	; igual que la ultima vez: nada que hacer
 	move.l (116,%sp),%d0
-	cmp.l (TubeRGB,%pc),%d0
+	.short 0xB0B9            ; cmp.l TubeRGB,%d0
+	.long TubeRGB
 	bne .Ltc2_new
 	move.l (120,%sp),%d0
-	cmp.l (TubeRGB+4,%pc),%d0
+	.short 0xB0B9            ; cmp.l TubeRGB+4,%d0
+	.long TubeRGB+4
 	bne .Ltc2_new
 	move.l (124,%sp),%d0
-	cmp.l (TubeRGB+8,%pc),%d0
+	.short 0xB0B9            ; cmp.l TubeRGB+8,%d0
+	.long TubeRGB+8
 	beq .Ltc2_ret
 .Ltc2_new:
 	move.l (116,%sp),TubeRGB
@@ -1038,23 +1064,53 @@ TubeCheck:
 	move.l (124,%sp),TubeRGB+8
 	move.l GfxBase,%a6
 	move.l TubePen,%d0
-	bmi .Ltc2_get
+	bmi .Ltc2_r2
 	move.l WBScreen,%a0
 	move.l (48,%a0),%a0
 	LVO -948                      ; ReleasePen
 	move.l #-1,TubePen
+.Ltc2_r2:
+	move.l TickPen,%d0
+	bmi .Ltc2_r3
+	move.l WBScreen,%a0
+	move.l (48,%a0),%a0
+	LVO -948
+	move.l #-1,TickPen
+.Ltc2_r3:
+	move.l OutPen,%d0
+	bmi .Ltc2_get
+	move.l WBScreen,%a0
+	move.l (48,%a0),%a0
+	LVO -948
+	move.l #-1,OutPen
 .Ltc2_get:
 	move.l CurBank,%a2
 	move.l (IDX_FRAMEV*BE_SIZE+BE_BM,%a2),%d0
-	beq .Ltc2_ret                 ; skin sin marco: pluma 1
+	beq .Ltc2_ret                 ; skin sin marco: plumas del sistema
 	move.l WBScreen,%a0
 	move.l (48,%a0),%a0
 	move.l (116,%sp),%d1
 	move.l (120,%sp),%d2
 	move.l (124,%sp),%d3
 	lea PenTags,%a1
-	LVO -840                      ; ObtainBestPenA
+	LVO -840                      ; ObtainBestPenA: contorno
+	move.l %d0,OutPen
+	move.l WBScreen,%a0
+	move.l (48,%a0),%a0
+	move.l #0xCFCFCFCF,%d1        ; interior gris claro, como en OS4
+	move.l #0xCECECECE,%d2
+	move.l #0xD1D1D1D1,%d3
+	lea PenTags,%a1
+	LVO -840
 	move.l %d0,TubePen
+	move.l WBScreen,%a0
+	move.l (48,%a0),%a0
+	move.l #0x5F5F5F5F,%d1        ; rayitas grabadas: gris oscuro
+	move.l #0x5F5F5F5F,%d2
+	move.l #0x69696969,%d3
+	lea PenTags,%a1
+	LVO -840
+	move.l %d0,TickPen
 	.short 0x52B9
 	.long CntTubeNew
 .Ltc2_ret:
@@ -1511,6 +1567,7 @@ WriteStats:
 	jsr Printf
 	bra .Lws_loop
 .Lws_end:
+	jsr ImgStats
 	jsr DumpGadgets
 	move.l DOSBase,%a6
 	move.l %d6,%d1
@@ -1518,6 +1575,49 @@ WriteStats:
 	move.l %d7,%d1
 	LVO -36                       ; Close
 .Lws_ret:
+	RESTALL
+	rts
+
+; ImgStats: por imagen, tamano cargado, hueco visto y veces dibujada
+ImgStats:
+	SAVEALL
+	move.l #0,%d6
+.Lis_l:
+	move.l %d6,%d0
+	lsl.l #2,%d0
+	lea FileNames,%a0
+	move.l (0,%a0,%d0),PrintArgs
+	move.l %d6,%d1
+	.short 0xC2FC,BE_SIZE         ; mulu #BE_SIZE,d1
+	move.l CurBank,%a1
+	adda.l %d1,%a1
+	move.l #0,%d1
+	move.l (BE_BM,%a1),%d2
+	beq .Lis_nobm
+	move.w (BE_FW,%a1),%d1
+.Lis_nobm:
+	move.l %d1,PrintArgs+4
+	move.l #0,%d1
+	cmpi.l #0,%d2
+	beq .Lis_nobm2
+	move.w (BE_FH,%a1),%d1
+.Lis_nobm2:
+	move.l %d1,PrintArgs+8
+	lea SeenTab,%a0
+	move.l #0,%d1
+	move.w (0,%a0,%d0),%d1
+	move.l %d1,PrintArgs+12
+	move.w (2,%a0,%d0),%d1
+	move.l %d1,PrintArgs+16
+	lea HitCnt,%a0
+	move.l (0,%a0,%d0),PrintArgs+20
+	lea DrawCnt,%a0
+	move.l (0,%a0,%d0),PrintArgs+24
+	lea MsgImgSt,%a0
+	jsr Printf
+	add.l #1,%d6
+	cmpi.l #NUM_SKIN,%d6
+	bne .Lis_l
 	RESTALL
 	rts
 
@@ -1587,7 +1687,8 @@ DumpGadgets:
 	beq .Ldg_noimg
 	move.l %d0,%a0
 	move.l (-4,%a0),%d0
-	cmp.l (SysIClass,%pc),%d0
+	.short 0xB0B9            ; cmp.l SysIClass,%d0
+	.long SysIClass
 	bne .Ldg_noimg
 	move.l #1,(28,%a1)
 .Ldg_noimg:
@@ -1740,7 +1841,8 @@ CheckTitles:
 	move.l AllScreens,%d0
 	bne .Lct_scrok
 	move.l %a2,%d0
-	cmp.l (WBScreen,%pc),%d0
+	.short 0xB0B9            ; cmp.l WBScreen,%d0
+	.long WBScreen
 	bne .Lct_nextscr
 .Lct_scrok:
 	move.l (4,%a2),%a3            ; FirstWindow
@@ -1885,12 +1987,13 @@ FramesNow:
 	move.l (46,%a1),%d0           ; WScreen
 	move.l AllScreens,%d1
 	bne .Lfn_scr
-	cmp.l (WBScreen,%pc),%d0
+	.short 0xB0B9            ; cmp.l WBScreen,%d0
+	.long WBScreen
 	bne .Lfn_ret
 .Lfn_scr:
 	move.l SysBase,%a6
 	LVO -132                      ; Forbid
-	move.l (FrBusy,%pc),%d0
+	move.l FrBusy,%d0
 	cmpi.l #0,%d0
 	bne .Lfn_busy
 	move.l #1,FrBusy
@@ -1955,7 +2058,8 @@ ProcessDirty:
 	move.l #0,%d0
 	move.l #0,%d1
 	LVO -306                      ; SetSignal(0,0)
-	and.l (DirtyMask,%pc),%d0
+	.short 0xC0B9            ; and.l DirtyMask,%d0
+	.long DirtyMask
 	bne .Lpd_end
 .Lpd_dn:
 	sub.l #1,%d5
@@ -2023,7 +2127,8 @@ RepaintWindow:
 	move.l %d6,LastWinScr
 	move.l AllScreens,%d0
 	bne .Lrw_scrok
-	cmp.l (WBScreen,%pc),%d6
+	.short 0xBCB9            ; cmp.l WBScreen,%d6
+	.long WBScreen
 	beq .Lrw_scrok
 	.short 0x52B9
 	.long CntRpScreen
@@ -2057,10 +2162,15 @@ RepaintWindow:
 	move.l %a2,%a1
 	LVO -96                       ; LockLayer
 	move.l #0,%d0
-	cmp.l (WBScreen,%pc),%d6
+	.short 0xBCB9            ; cmp.l WBScreen,%d6
+	.long WBScreen
 	bne .Lrw_dri
 	move.l WBDri,%d0
 .Lrw_dri:
+	move.l %d0,-(%sp)
+	move.l %d7,%a1
+	jsr FixLayout                 ; botones del borde en su sitio (como OS4)
+	move.l (%sp)+,%d0
 	move.l %a4,%a0
 	move.l %d7,%a1
 	.short 0x52B9
@@ -2081,6 +2191,9 @@ RepaintWindow:
 	move.l %a4,%a0
 	move.l %d7,%a1
 	jsr GaugePaintWin
+	move.l %a4,%a0
+	move.l %d7,%a1
+	jsr DisPaintWin
 	move.l LayersBase,%a6
 	move.l %a2,%a0
 	LVO -102                      ; UnlockLayer
@@ -2093,6 +2206,314 @@ RepaintWindow:
 .Lrw_permit:
 	LVO -138                      ; Permit
 .Lrw_ret:
+	RESTALL
+	rts
+
+; ---------------------------------------------------------------------------
+; FixLayout(a1 = ventana): en las ventanas del Workbench coloca las flechas
+; del borde como en OS4: cuadradas, encima y a la izquierda del boton de
+; tamano, y acorta las barras para que encajen. Solo cambia campos de los
+; gadgets (bajo Forbid); si ya estan bien no toca nada.
+; Locales: 0 tamano, 4 izq, 8 der, 12 arriba, 16 abajo, 20 barra v, 24 barra h
+FixLayout:
+	SAVEALL
+	lea (-28,%sp),%sp
+	move.l %a1,%a2
+	move.l (24,%a2),%d0
+	and.l #0x02000000,%d0         ; WFLG_WBENCHWINDOW
+	beq .Lfl_out
+	move.l CurBank,%a0
+	move.l (4*BE_SIZE+BE_BM,%a0),%d0  ; la skin tiene boton de tamano
+	beq .Lfl_out
+	move.l SysBase,%a6
+	LVO -132                      ; Forbid
+	move.l %sp,%a0
+	move.l #6,%d0
+.Lfl_clr:
+	move.l #0,(%a0)+
+	sub.l #1,%d0
+	bne .Lfl_clr
+	move.l (62,%a2),%a3
+	move.l #256,%d7
+.Lfl_g:
+	move.l %a3,%d0
+	beq .Lfl_have
+	move.l #0,%d1
+	move.w (16,%a3),%d1           ; GadgetType
+	move.l %d1,%d0
+	and.l #0x80F0,%d0
+	cmpi.l #0x8010,%d0            ; GTYP_SIZING de sistema
+	bne .Lfl_ns
+	move.l %a3,(0,%sp)
+	bra .Lfl_n
+.Lfl_ns:
+	move.l %d1,%d0
+	and.l #0x8000,%d0
+	bne .Lfl_n
+	move.l %d1,%d0
+	and.l #7,%d0
+	cmpi.l #3,%d0                 ; GTYP_PROPGADGET
+	bne .Lfl_bool
+	move.l (34,%a3),%d0
+	beq .Lfl_n
+	move.l %d0,%a0
+	move.w (%a0),%d0
+	and.w #4,%d0                  ; FREEVERT
+	beq .Lfl_ph
+	move.w (12,%a3),%d0
+	and.w #0x40,%d0               ; RELHEIGHT
+	beq .Lfl_n
+	move.l %a3,(20,%sp)
+	bra .Lfl_n
+.Lfl_ph:
+	move.w (%a0),%d0
+	and.w #2,%d0                  ; FREEHORIZ
+	beq .Lfl_n
+	move.w (12,%a3),%d0
+	and.w #0x20,%d0               ; RELWIDTH
+	beq .Lfl_n
+	move.l %a3,(24,%sp)
+	bra .Lfl_n
+.Lfl_bool:
+	cmpi.l #1,%d0                 ; GTYP_BOOLGADGET
+	bne .Lfl_n
+	move.w (12,%a3),%d0
+	and.w #0x0004,%d0             ; GFLG_GADGIMAGE
+	beq .Lfl_n
+	move.l (18,%a3),%d0
+	beq .Lfl_n
+	move.l %d0,%a0
+	cmpi.w #-1,(8,%a0)
+	bne .Lfl_n
+	move.l (-4,%a0),%d0
+	.short 0xB0B9            ; cmp.l SysIClass,%d0
+	.long SysIClass
+	bne .Lfl_n
+	jsr ArrowKind                 ; a2 ventana, a3 gadget -> d0
+	cmpi.l #5,%d0
+	blt .Lfl_n
+	cmpi.l #8,%d0
+	bhi .Lfl_n
+	sub.l #4,%d0
+	lsl.l #2,%d0
+	move.l %a3,(0,%sp,%d0)
+.Lfl_n:
+	move.l (%a3),%a3
+	sub.l #1,%d7
+	bne .Lfl_g
+.Lfl_have:
+	move.l (0,%sp),%d0
+	beq .Lfl_permit
+	move.l %d0,%a3
+	jsr GadRect                   ; d0 x, d1 y del boton de tamano
+	move.l %d0,%d4                ; izquierda del boton de tamano
+	move.l %d1,%d5                ; arriba del boton de tamano
+	move.l #0,%d6
+	move.b (56,%a2),%d6           ; BorderRight
+	move.l #0,%d7
+	move.b (57,%a2),%d7           ; BorderBottom
+	cmpi.l #8,%d6
+	blt .Lfl_permit
+	cmpi.l #8,%d7
+	blt .Lfl_permit
+	; columna derecha: abajo y arriba, R x R, encima del de tamano
+	move.l (12,%sp),%d0
+	beq .Lfl_bot
+	move.l (16,%sp),%d0
+	beq .Lfl_bot
+	move.l (16,%sp),%a3           ; abajo
+	move.w (8,%a2),%d0
+	ext.l %d0
+	sub.l %d6,%d0                 ; x = ancho - R
+	move.l %d5,%d1
+	sub.l %d6,%d1                 ; y = arriba del tamano - R
+	move.l %d6,%d2
+	move.l %d6,%d3
+	jsr SetGad
+	move.l (12,%sp),%a3           ; arriba
+	sub.l %d6,%d1
+	jsr SetGad
+	; barra vertical: acaba 2 px antes de la flecha de arriba
+	move.l (20,%sp),%d0
+	beq .Lfl_bot
+	move.l %d1,-(%sp)
+	move.l %d0,%a3
+	jsr GadRect                   ; d0 x, d1 y, d2 w, d3 h
+	move.l (%sp)+,%d3
+	sub.l #2,%d3
+	sub.l %d1,%d3                 ; alto nuevo
+	cmpi.l #8,%d3
+	blt .Lfl_bot
+	jsr SetGad
+.Lfl_bot:
+	; fila de abajo: derecha e izquierda, B x B, a la izquierda del de tamano
+	move.l (4,%sp),%d0
+	beq .Lfl_done
+	move.l (8,%sp),%d0
+	beq .Lfl_done
+	move.l (8,%sp),%a3            ; derecha
+	move.l %d4,%d0
+	sub.l %d7,%d0
+	move.w (10,%a2),%d1
+	ext.l %d1
+	sub.l %d7,%d1                 ; y = alto - B
+	move.l %d7,%d2
+	move.l %d7,%d3
+	jsr SetGad
+	move.l (4,%sp),%a3            ; izquierda
+	sub.l %d7,%d0
+	jsr SetGad
+	; barra horizontal: acaba 2 px antes y centrada en el borde
+	move.l (24,%sp),%d2
+	beq .Lfl_done
+	move.l %d0,-(%sp)
+	move.l %d2,%a3
+	jsr GadRect
+	move.l (%sp)+,%d2
+	sub.l #2,%d2
+	sub.l %d0,%d2                 ; ancho nuevo
+	cmpi.l #8,%d2
+	blt .Lfl_done
+	move.w (10,%a2),%d1
+	ext.l %d1
+	sub.l %d7,%d1
+	move.l %d7,%d5
+	sub.l %d3,%d5
+	asr.l #1,%d5
+	add.l %d5,%d1                 ; centrada en el borde de abajo
+	jsr SetGad
+.Lfl_done:
+.Lfl_permit:
+	move.l SysBase,%a6
+	LVO -138                      ; Permit
+.Lfl_out:
+	lea (28,%sp),%sp
+	RESTALL
+	rts
+
+; SetGad(a3 = gadget, a2 = ventana, d0 x, d1 y, d2 ancho, d3 alto): escribe
+; la posicion segun sus banderas GRELxxx. Conserva todos los registros.
+SetGad:
+	.short 0x48E7,0xF800          ; movem.l d0-d4,-(sp)
+	move.w (12,%a3),%d4
+	and.w #0x10,%d4                   ; GRELRIGHT
+	beq .Lsg1
+	sub.w (8,%a2),%d0
+	add.l #1,%d0
+.Lsg1:
+	move.w (12,%a3),%d4
+	and.w #0x08,%d4                   ; GRELBOTTOM
+	beq .Lsg2
+	sub.w (10,%a2),%d1
+	add.l #1,%d1
+.Lsg2:
+	move.w (12,%a3),%d4
+	and.w #0x20,%d4                   ; GRELWIDTH
+	beq .Lsg3
+	sub.w (8,%a2),%d2
+.Lsg3:
+	move.w (12,%a3),%d4
+	and.w #0x40,%d4                   ; GRELHEIGHT
+	beq .Lsg4
+	sub.w (10,%a2),%d3
+.Lsg4:
+	cmp.w (4,%a3),%d0
+	bne .Lsg_w
+	cmp.w (6,%a3),%d1
+	bne .Lsg_w
+	cmp.w (8,%a3),%d2
+	bne .Lsg_w
+	cmp.w (10,%a3),%d3
+	beq .Lsg_ret
+.Lsg_w:
+	move.w %d0,(4,%a3)
+	move.w %d1,(6,%a3)
+	move.w %d2,(8,%a3)
+	move.w %d3,(10,%a3)
+	.short 0x52B9
+	.long CntFixed
+.Lsg_ret:
+	movem.l (%sp)+,%d0-%d4
+	rts
+
+; DisPaintWin(a0 = rp, a1 = ventana): vuelve a dibujar con su skin las
+; flechas y el boton de tamano del borde. Al redimensionar, Intuition pinta
+; el fondo de las barras (trama de puntos) con el tamano viejo y tapa los
+; botones; con RTG eso llega despues de nuestro dibujo.
+DisPaintWin:
+	SAVEALL
+	move.l %a0,%d6                ; rp
+	move.l %a1,%a5                ; ventana
+	move.l #0,%d5                 ; IDS_NORMAL
+	move.l (24,%a5),%d0
+	and.l #0x2000,%d0             ; WFLG_WINDOWACTIVE
+	bne .Ldp_st
+	move.l #5,%d5                 ; IDS_INACTIVENORMAL
+.Ldp_st:
+	move.l (62,%a5),%a3
+	move.l #256,%d7
+.Ldp_g:
+	move.l %a3,%d0
+	beq .Ldp_ret
+	move.w (16,%a3),%d0
+	and.w #0x8000,%d0             ; gadgets de sistema: siempre
+	bne .Ldp_brd
+	move.w (14,%a3),%d0           ; Activation: en el borde
+	and.w #0x00F0,%d0
+	beq .Ldp_n
+.Ldp_brd:
+	move.w (12,%a3),%d0           ; Flags
+	and.w #0x0004,%d0             ; GFLG_GADGIMAGE
+	beq .Ldp_n
+	move.l (18,%a3),%d0           ; GadgetRender
+	beq .Ldp_n
+	move.l %d0,%a4
+	move.w (8,%a4),%d0            ; Depth = -1: imagen BOOPSI
+	cmpi.w #-1,%d0
+	bne .Ldp_n
+	move.l (-4,%a4),%d0           ; o_Class
+	.short 0xB0B9            ; cmp.l SysIClass,%d0
+	.long SysIClass
+	bne .Ldp_n
+	move.w (16,%a3),%d0           ; flechas (boolean), tamano y botones de la barra
+	and.w #0x8007,%d0
+	cmpi.w #1,%d0
+	beq .Ldp_ok
+	move.w (16,%a3),%d0
+	and.w #0x80F0,%d0
+	cmpi.w #0x8010,%d0            ; GTYP_SIZING
+	beq .Ldp_ok
+	cmpi.w #0x8040,%d0            ; GTYP_WDEPTH
+	beq .Ldp_ok
+	cmpi.w #0x8060,%d0            ; GTYP_WZOOM
+	beq .Ldp_ok
+	cmpi.w #0x8080,%d0            ; GTYP_CLOSE
+	beq .Ldp_ok
+	cmpi.w #0x8090,%d0            ; iconificar (3.2)
+	bne .Ldp_n
+.Ldp_ok:
+	move.l %a5,%a2
+	jsr GadRect                   ; -> d0 x, d1 y (y d2/d3 tamano)
+	move.l %d5,%d2
+	move.w (12,%a3),%d3
+	and.w #0x0100,%d3             ; GFLG_DISABLED
+	beq .Ldp_en
+	add.l #2,%d2                  ; 0 -> 2, 5 -> 7
+.Ldp_en:
+	move.l %d2,-(%sp)
+	move.l #1,DisBusy
+	move.l IntuitionBase,%a6
+	move.l %d6,%a0
+	move.l %a4,%a1
+	move.l (%sp)+,%d2
+	move.l WBDri,%a2
+	LVO -618                      ; DrawImageState
+	move.l #0,DisBusy
+.Ldp_n:
+	move.l (%a3),%a3
+	sub.l #1,%d7
+	bne .Ldp_g
+.Ldp_ret:
 	RESTALL
 	rts
 
@@ -2141,6 +2562,26 @@ DispEntry:
 	beq .Ld_draw
 	cmpi.l #0x206,%d0             ; IM_DRAWFRAME
 	beq .Ld_draw
+	cmpi.l #0x104,%d0             ; OM_GET
+	beq .Ld_get
+	jsr CallOrig
+	bra .Ld_out
+.Ld_get:
+	; IA_SupportsDisable: las imagenes con skin dibujan ellas mismas el
+	; estado desactivado (como OS4), asi Intuition no pone su trama encima
+	move.l (4,%a5),%d0
+	cmpi.l #0x8002001D,%d0
+	bne .Ld_gorig
+	jsr IsTracked                 ; a4 = objeto -> d0
+	cmpi.l #0,%d0
+	beq .Ld_gorig
+	move.l Disabled,%d0
+	bne .Ld_gorig
+	move.l (8,%a5),%a0            ; opg_Storage
+	move.l #1,(%a0)
+	move.l #1,%d0
+	bra .Ld_out
+.Ld_gorig:
 	jsr CallOrig
 	bra .Ld_out
 .Ld_new:
@@ -2151,6 +2592,7 @@ DispEntry:
 	beq .Ld_ret6
 	move.l (4,%a5),%a0            ; ops_AttrList
 	jsr GetWhich
+	jsr SizeNew                   ; tamano de los botones (como VisualPrefs)
 	cmpi.l #32,%d0
 	bcc .Ld_nowhich
 	lea WhichCnt,%a0
@@ -2182,6 +2624,193 @@ DispEntry:
 	.short 0x53B9                 ; subq.l #1,InUse
 	.long InUse
 	RESTALL
+	rts
+
+; SetTop(d0 = altura de barra pedida, 0 = la del sistema)
+; Cambia WBorTop de la pantalla Workbench: las ventanas nuevas tienen la
+; barra de titulo de esa altura. Deja en TitleH la altura resultante.
+SetTop:
+	SAVEALL
+	move.l WBScreen,%d1
+	beq .Lst_ret
+	move.l %d1,%a0
+	move.l TopSet,%d1
+	bne .Lst_have
+	move.b (35,%a0),OrigBor+3
+	move.l #1,TopSet
+.Lst_have:
+	move.l #0,%d2
+	move.b OrigBor+3,%d2          ; WBorTop original
+	move.l (40,%a0),%a1           ; Font
+	move.l #0,%d3
+	move.w (4,%a1),%d3            ; ta_YSize
+	cmpi.l #0,%d0
+	beq .Lst_set
+	sub.l %d3,%d0
+	sub.l #1,%d0                  ; WBorTop necesario
+	cmp.l %d2,%d0
+	blt .Lst_set                  ; nunca mas baja que la del sistema
+	cmpi.l #40,%d0
+	ble .Lst_ok
+	move.l #40,%d0
+.Lst_ok:
+	move.l %d0,%d2
+.Lst_set:
+	move.b %d2,(35,%a0)
+	add.l %d3,%d2
+	add.l #1,%d2
+	move.l %d2,TitleH
+.Lst_ret:
+	RESTALL
+	rts
+
+; SizeNew(d6 = imagen recien creada, d0 = SYSIA_Which, a5 = opSet)
+; Botones del borde de la pantalla Workbench: les da el tamano de la imagen
+; de la skin, asi Intuition hace los bordes a su medida y nada se recorta.
+; Botones de la barra de titulo: la altura de la barra elegida.
+SizeNew:
+	move.l %d0,-(%sp)
+	SAVEALL
+	move.l %d0,%d4
+	move.l Disabled,%d0
+	bne .Lsn_ret
+	move.l WBDri,%d5
+	beq .Lsn_ret
+	move.l (4,%a5),%a0
+	move.l #SYSIA_DrawInfo,%d1
+	jsr GetTagV
+	cmp.l %d5,%d0
+	bne .Lsn_ret
+	move.l %d6,%a4
+	move.l #4,%d3
+	cmpi.l #2,%d4                 ; SIZEIMAGE
+	beq .Lsn_brd
+	move.l #5,%d3
+	cmpi.l #0x0A,%d4              ; LEFTIMAGE
+	beq .Lsn_brd
+	move.l #6,%d3
+	cmpi.l #0x0C,%d4              ; RIGHTIMAGE
+	beq .Lsn_brd
+	move.l #7,%d3
+	cmpi.l #0x0B,%d4              ; UPIMAGE
+	beq .Lsn_brd
+	move.l #8,%d3
+	cmpi.l #0x0D,%d4              ; DOWNIMAGE
+	beq .Lsn_brd
+	move.l TitleOv,%d2
+	beq .Lsn_ret
+	cmpi.l #3,%d4                 ; CLOSEIMAGE
+	beq .Lsn_tit
+	cmpi.l #0,%d4                 ; DEPTHIMAGE
+	beq .Lsn_tit
+	cmpi.l #1,%d4                 ; ZOOMIMAGE
+	beq .Lsn_tit
+	cmpi.l #0x12,%d4              ; iconificar (3.2)
+	bne .Lsn_ret
+.Lsn_tit:
+	move.w %d2,(6,%a4)
+	move.w (4,%a4),%d1
+	ext.l %d1
+	cmp.l %d2,%d1
+	bge .Lsn_ret
+	move.w %d2,(4,%a4)
+	bra .Lsn_ret
+.Lsn_brd:
+	move.l SysBase,%a6
+	lea ObjSem,%a0
+	LVO -678                      ; ObtainSemaphoreShared
+	move.l %d3,%d1
+	.short 0xC2FC,BE_SIZE         ; mulu #BE_SIZE,d1
+	move.l CurBank,%a1
+	adda.l %d1,%a1
+	move.l (BE_BM,%a1),%d0
+	beq .Lsn_rel
+	move.l #0,%d0
+	move.w (BE_FW,%a1),%d0
+	move.l #0,%d1
+	move.w (BE_FH,%a1),%d1
+	cmpi.l #8,%d0
+	blt .Lsn_rel
+	cmpi.l #8,%d1
+	blt .Lsn_rel
+	cmpi.l #40,%d0
+	bgt .Lsn_rel
+	cmpi.l #40,%d1
+	bgt .Lsn_rel
+	move.w %d0,(4,%a4)
+	move.w %d1,(6,%a4)
+	.short 0x52B9
+	.long CntSized
+.Lsn_rel:
+	lea ObjSem,%a0
+	LVO -570                      ; ReleaseSemaphore
+.Lsn_ret:
+	RESTALL
+	move.l (%sp)+,%d0
+	rts
+
+; GetTagV(a0 = tags, d1 = etiqueta) -> d0 = valor o 0   (usa d2, a0)
+GetTagV:
+	move.l %d2,-(%sp)
+	move.l %d1,%d2
+	move.l #0,%d0
+.Lgt_loop:
+	move.l %a0,%d1
+	beq .Lgt_done
+	move.l (%a0),%d1
+	beq .Lgt_done
+	cmpi.l #1,%d1
+	beq .Lgt_next
+	cmpi.l #2,%d1
+	beq .Lgt_more
+	cmpi.l #3,%d1
+	beq .Lgt_skip
+	cmp.l %d2,%d1
+	bne .Lgt_next
+	move.l (4,%a0),%d0
+	bra .Lgt_done
+.Lgt_next:
+	lea (8,%a0),%a0
+	bra .Lgt_loop
+.Lgt_more:
+	move.l (4,%a0),%a0
+	bra .Lgt_loop
+.Lgt_skip:
+	move.l (4,%a0),%d1
+	add.l #1,%d1
+	lsl.l #3,%d1
+	adda.l %d1,%a0
+	bra .Lgt_loop
+.Lgt_done:
+	move.l (%sp)+,%d2
+	rts
+
+; IsTracked(a4 = objeto) -> d0 = 1 si es una imagen nuestra
+IsTracked:
+	.short 0x48E7,0x60C0          ; movem.l d1-d2/a0-a1,-(sp)
+	move.l SysBase,%a6
+	lea ObjSem,%a0
+	LVO -678                      ; ObtainSemaphoreShared
+	move.l #0,%d2
+	lea ObjTab,%a1
+	move.l ObjTop,%d0
+	beq .Lit_rel
+.Lit_l:
+	move.l (%a1),%d1
+	cmp.l %a4,%d1
+	bne .Lit_n
+	move.l #1,%d2
+	bra .Lit_rel
+.Lit_n:
+	lea (8,%a1),%a1
+	sub.l #1,%d0
+	bne .Lit_l
+.Lit_rel:
+	lea ObjSem,%a0
+	LVO -570                      ; ReleaseSemaphore
+	move.l %d7,%a6
+	move.l %d2,%d0
+	movem.l (%sp)+,%d1-%d2/%a0-%a1
 	rts
 
 CallOrig:
@@ -2305,6 +2934,8 @@ RemObj:
 ; Todo bajo el semaforo compartido: el banco no puede cambiar mientras se dibuja.
 DrawIfSkinned:
 	SAVEALL
+	move.l #0,%d6                 ; hueco a medida: ancho
+	move.l #0,%d7                 ; y alto (0 = el de la imagen)
 	move.l SysBase,%a6
 	lea ObjSem,%a0
 	LVO -678                      ; ObtainSemaphoreShared
@@ -2324,6 +2955,16 @@ DrawIfSkinned:
 	jsr ScanGadgets               ; a4 = objeto -> d0 = indice o -1, d1 = ventana
 	cmpi.l #0,%d0
 	blt .Ldi_rel
+	; flechas del borde: el hueco es el del gadget (que FixLayout recoloca)
+	cmpi.l #5,%d0
+	blt .Ldi_nogad
+	cmpi.l #8,%d0
+	bhi .Ldi_nogad
+	move.w (8,%a0),%d6
+	ext.l %d6
+	move.w (10,%a0),%d7
+	ext.l %d7
+.Ldi_nogad:
 	.short 0x52B9
 	.long CntMatched
 	move.l %d0,%d3
@@ -2362,6 +3003,8 @@ DrawIfSkinned:
 	; al dibujar el boton de tamano se pintan ya los marcos: mientras se
 	; redimensiona, el sistema tiene la pantalla bloqueada y el repintado
 	; diferido no llega hasta soltar el raton
+	move.l DisBusy,%d1      ; lo pintamos nosotros en el repintado
+	bne .Ldi_nobar
 	cmpi.l #4,%d3
 	bne .Ldi_fm
 	move.l (4,%a5),%a0            ; imp_RPort
@@ -2393,6 +3036,14 @@ DrawIfSkinned:
 .Ldi_winok:
 	cmpi.l #0,%d4
 	beq .Ldi_nobar
+	; botones de la barra: alto de la barra de la ventana
+	move.l %d4,%a0
+	move.l #0,%d7
+	move.b (55,%a0),%d7           ; BorderTop
+	move.w (4,%a4),%d6
+	ext.l %d6
+	move.l DisBusy,%d0            ; lo repinta nuestro repintado: sin mas
+	bne .Ldi_nobar
 	move.l (4,%a5),%d0            ; imp_RPort
 	beq .Ldi_nobar
 	move.l %d0,%a0
@@ -2406,6 +3057,8 @@ DrawIfSkinned:
 .Ldi_nobar:
 	move.l %d3,%d0
 	lsl.l #2,%d0
+	lea HitCnt,%a0
+	add.l #1,(0,%a0,%d0)
 	move.l %d0,%d1
 	add.l %d0,%d0
 	add.l %d1,%d0                 ; indice*12
@@ -2414,8 +3067,32 @@ DrawIfSkinned:
 	move.l (BE_BM,%a2),%d0
 	beq .Ldi_rel
 	move.l %d3,%d0
+	lsl.l #2,%d0
+	lea DrawCnt,%a0
+	add.l #1,(0,%a0,%d0)
+	move.l %d3,%d0
 	.short 0x52B9
 	.long CntSkinned
+	cmpi.l #0,%d7
+	beq .Ldi_plain
+	cmpi.l #0,%d6
+	beq .Ldi_plain
+	; mensaje IM_DRAWFRAME propio con el tamano del hueco
+	lea (-24,%sp),%sp
+	move.l #0x206,(0,%sp)
+	move.l (4,%a5),(4,%sp)
+	move.l (8,%a5),(8,%sp)
+	move.l (12,%a5),(12,%sp)
+	move.l (16,%a5),(16,%sp)
+	move.w %d6,(20,%sp)
+	move.w %d7,(22,%sp)
+	move.l %a5,-(%sp)
+	lea (4,%sp),%a5
+	jsr DrawSkin
+	move.l (%sp)+,%a5
+	lea (24,%sp),%sp
+	bra .Ldi_rel
+.Ldi_plain:
 	jsr DrawSkin
 .Ldi_rel:
 	move.l SysBase,%a6
@@ -2522,6 +3199,7 @@ ScanGadgets:
 	LVO -138                      ; Permit
 	move.l %d7,%d0
 	move.l %d6,%d1                ; d1 = ventana (o 0)
+	move.l %a3,%a0                ; a0 = gadget (si se encontro)
 	RESTALL
 	rts
 
@@ -3263,6 +3941,7 @@ SkinFrames:
 	sub.l #1,%d7
 	bne .Lsf_g
 .Lsf_gdone:
+	jsr WBLineFix                 ; borrar la linea vieja si la ventana crecio
 	; --- inferior
 	move.l (32,%a5),%d0
 	beq .Lsf_left
@@ -3311,6 +3990,7 @@ SkinFrames:
 	move.l %d1,(64,%a5)
 	jsr FrStrip
 .Lsf_ring:
+	jsr WBLinePaint               ; linea interior entera, tambien junto a los botones
 	; --- contorno de 1 pixel alrededor de toda la ventana (tapa las lineas
 	; del sistema que quedan entre el borde y los botones con skin)
 	cmpi.l #4,(24,%a5)
@@ -3348,11 +4028,164 @@ SkinFrames:
 	RESTALL
 	rts
 
+; WBLineFix (a5 = locales de SkinFrames): en ventanas del Workbench el marco
+; tapa una linea dentro del contenido. Si la ventana ha crecido desde la
+; ultima vez, esa linea vieja queda dentro: se borra con el fondo (EraseRect)
+WBLineFix:
+	SAVEALL
+	jsr FrWBLine
+	cmpi.l #0,%d0
+	beq .Lwf_ret
+	move.l (4,%a5),%d6            ; ventana
+	lea WLTab,%a2
+	move.l #WL_MAX,%d5
+	move.l #0,%a3                 ; hueco libre
+.Lwf_f:
+	move.l (%a2),%d0
+	cmp.l %d6,%d0
+	beq .Lwf_have
+	cmpi.l #0,%d0
+	bne .Lwf_n
+	move.l %a3,%d0
+	bne .Lwf_n
+	move.l %a2,%a3
+.Lwf_n:
+	lea (12,%a2),%a2
+	sub.l #1,%d5
+	bne .Lwf_f
+	move.l %a3,%d0                ; no estaba: apuntarla
+	beq .Lwf_ret
+	move.l %d6,(%a3)
+	move.l (12,%a5),(4,%a3)
+	move.l (16,%a5),(8,%a3)
+	bra .Lwf_ret
+.Lwf_have:
+	move.l GfxBase,%a6
+	move.l (4,%a2),%d4            ; ancho viejo
+	move.l (8,%a2),%d5            ; alto viejo
+	; linea vertical vieja (x = W viejo - BR - 1) si ahora es mas ancha
+	cmp.l (12,%a5),%d4
+	bge .Lwf_h
+	move.l %d4,%d0
+	sub.l (28,%a5),%d0
+	sub.l #1,%d0
+	move.l (24,%a5),%d1           ; desde BT
+	move.l %d0,%d2
+	move.l %d5,%d3                ; hasta el alto menor - BB - 1
+	cmp.l (16,%a5),%d3
+	ble .Lwf_v1
+	move.l (16,%a5),%d3
+.Lwf_v1:
+	sub.l (32,%a5),%d3
+	sub.l #1,%d3
+	cmp.l %d1,%d3
+	blt .Lwf_h
+	cmp.l (20,%a5),%d0
+	blt .Lwf_h
+	move.l (0,%a5),%a1
+	LVO -810                      ; EraseRect
+.Lwf_h:
+	; linea horizontal vieja (y = H viejo - BB - 1) si ahora es mas alta
+	cmp.l (16,%a5),%d5
+	bge .Lwf_st
+	move.l %d5,%d1
+	sub.l (32,%a5),%d1
+	sub.l #1,%d1
+	move.l (20,%a5),%d0           ; desde BL
+	move.l %d1,%d3
+	move.l %d4,%d2                ; hasta el ancho menor - BR - 1
+	cmp.l (12,%a5),%d2
+	ble .Lwf_h1
+	move.l (12,%a5),%d2
+.Lwf_h1:
+	sub.l (28,%a5),%d2
+	sub.l #1,%d2
+	cmp.l %d0,%d2
+	blt .Lwf_st
+	cmp.l (24,%a5),%d1
+	blt .Lwf_st
+	move.l (0,%a5),%a1
+	LVO -810
+.Lwf_st:
+	move.l (12,%a5),(4,%a2)
+	move.l (16,%a5),(8,%a2)
+.Lwf_ret:
+	RESTALL
+	rts
+
+; WBLinePaint (a5 = locales de SkinFrames): en ventanas del Workbench, la
+; ultima columna y la ultima fila del contenido (junto al borde derecho e
+; inferior) se pintan enteras en azul marino oscuro, como en OS4; los
+; tramos junto a los botones no los cubre el marco
+WBLinePaint:
+	SAVEALL
+	jsr FrWBLine
+	cmpi.l #0,%d0
+	beq .Lwlp_ret
+	move.l OutPen,%d0
+	bmi .Lwlp_ret
+	move.l GfxBase,%a6
+	move.l (0,%a5),%a1
+	LVO -342                      ; SetAPen
+	cmpi.l #0,(28,%a5)            ; columna: x = W - BR - 1, de BT a H - BB - 1
+	beq .Lwlp_row
+	move.l (12,%a5),%d0
+	sub.l (28,%a5),%d0
+	sub.l #1,%d0
+	move.l (24,%a5),%d1
+	move.l %d0,%d2
+	move.l (16,%a5),%d3
+	sub.l (32,%a5),%d3
+	sub.l #1,%d3
+	cmp.l %d1,%d3
+	blt .Lwlp_row
+	cmp.l (20,%a5),%d0
+	blt .Lwlp_row
+	move.l (0,%a5),%a1
+	LVO -306                      ; RectFill
+.Lwlp_row:
+	cmpi.l #0,(32,%a5)            ; fila: y = H - BB - 1, de BL a W - BR - 1
+	beq .Lwlp_ret
+	move.l (16,%a5),%d1
+	sub.l (32,%a5),%d1
+	sub.l #1,%d1
+	move.l (20,%a5),%d0
+	move.l %d1,%d3
+	move.l (12,%a5),%d2
+	sub.l (28,%a5),%d2
+	sub.l #1,%d2
+	cmp.l %d0,%d2
+	blt .Lwlp_ret
+	cmp.l (24,%a5),%d1
+	blt .Lwlp_ret
+	move.l (0,%a5),%a1
+	LVO -306
+.Lwlp_ret:
+	RESTALL
+	rts
+
+; WBLineForget(a0 = ventana que se cierra)
+WBLineForget:
+	SAVEALL
+	lea WLTab,%a2
+	move.l #WL_MAX,%d5
+.Lwg_l:
+	move.l (%a2),%d0
+	cmp.l %a0,%d0
+	bne .Lwg_n
+	move.l #0,(%a2)
+.Lwg_n:
+	lea (12,%a2),%a2
+	sub.l #1,%d5
+	bne .Lwg_l
+	RESTALL
+	rts
+
 ; FrWBLine -> d0 = 1 en ventanas del Workbench (el marco cubre tambien la
 ; linea interior que pinta el sistema junto al contenido), si no 0  (a5 locales)
 FrWBLine:
-	; (desactivado: esa linea esta en la zona del contenido y dejaba rastros
-	; al agrandar la ventana)
+	; desactivado: pintar dentro del contenido del Workbench estropea iconos
+	; al redimensionar
 .Lwl_0:
 	move.l #0,%d0
 	rts
@@ -3698,6 +4531,7 @@ FrPaintV:
 ; AUTOKNOB y les pone como tirador una imagen BOOPSI propia (KnClass), que
 ; pinta el canal y el tirador con la skin cada vez que Intuition lo dibuja.
 ; Al cerrar la ventana (CloseWindow parcheado) se deja todo como estaba.
+	.set WL_MAX,32
 	.set KN_MAX, 32
 	.set KN_SIZE, 24              ; 0 ventana, 4 gadget, 8 render original,
 	                              ; 12 objeto, 16 flags PropInfo, 18 flags gadget
@@ -4138,7 +4972,8 @@ SkinExtra:
 	beq .Lse_n
 	move.l %d0,%a0
 	move.l (-4,%a0),%d0
-	cmp.l (SysIClass,%pc),%d0     ; las de sysiclass ya se pintan con skin
+	.short 0xB0B9            ; cmp.l SysIClass,%d0
+	.long SysIClass     ; las de sysiclass ya se pintan con skin
 	beq .Lse_n
 	move.l (-4,%a3),%d0           ; clase del gadget: buttongclass
 	beq .Lse_n
@@ -4247,7 +5082,8 @@ PgEntry:
 	move.l AllScreens,%d0
 	bne .Lpg_scr
 	move.l (46,%a2),%d0           ; WScreen
-	cmp.l (WBScreen,%pc),%d0
+	.short 0xB0B9            ; cmp.l WBScreen,%d0
+	.long WBScreen
 	bne .Lpg_out
 .Lpg_scr:
 	jsr InBorder
@@ -4532,17 +5368,15 @@ GaugePaint:
 	jsr SkinRect
 .Lgp_in:
 	move.l #0,(112,%a3)
-	; 2) tubo: margen lateral ancho/4 (2..4), 3 arriba y abajo
+	; 2) tubo como en OS4: 13 px de ancho con el contorno (11 por dentro)
+	; centrado; si el borde es mas estrecho, margen de 2 a cada lado
 	move.l (72,%a3),%d0
 	move.l %d0,%d1
-	lsr.l #2,%d1
+	sub.l #13,%d1
+	asr.l #1,%d1
 	cmpi.l #2,%d1
-	bge .Lgp_m1
+	bge .Lgp_m2
 	move.l #2,%d1
-.Lgp_m1:
-	cmpi.l #4,%d1
-	ble .Lgp_m2
-	move.l #4,%d1
 .Lgp_m2:
 	add.l %d1,%d4
 	sub.l %d1,%d0
@@ -4554,32 +5388,14 @@ GaugePaint:
 	move.l (76,%a3),%d0
 	sub.l #6,%d0
 	move.l %d0,(76,%a3)
-	; lleno = alto * pct / 100, minimo 4 si hay algo
-	move.l %d0,%d1
-	move.l (84,%a3),%d2
-	.short 0xC2C2                 ; mulu.w d2,d1
-	.short 0x82FC,100             ; divu.w #100,d1
-	and.l #0xFFFF,%d1
-	move.l %d1,%d5
-	cmpi.l #0,(84,%a3)
-	beq .Lgp_f2
-	cmpi.l #4,%d5
-	bge .Lgp_f2
-	move.l #4,%d5
-.Lgp_f2:
-	cmp.l (76,%a3),%d5
-	ble .Lgp_f3
-	move.l (76,%a3),%d5
-.Lgp_f3:
-	move.l %d5,(80,%a3)
-	; 3) tubo hundido: fondo oscuro (el marco de la skin oscurecido, o la
-	; pluma 1 si no hay) y luz abajo y a la derecha
+	; 3) tubo como en OS4: contorno oscuro (el color mas oscuro del marco)
+	; e interior gris claro liso
 	move.l GfxBase,%a6
 	move.l (16,%a3),%a1
-	move.l TubePen,%d0
-	bpl .Lgp_tpen
+	move.l OutPen,%d0
+	bpl .Lgp_op
 	move.l #1,%d0
-.Lgp_tpen:
+.Lgp_op:
 	LVO -342                      ; SetAPen
 	move.l (16,%a3),%a1
 	move.l (88,%a3),%d0
@@ -4591,63 +5407,37 @@ GaugePaint:
 	add.l (76,%a3),%d3
 	sub.l #1,%d3
 	LVO -306                      ; RectFill
+	; interior: 1 pixel menos por cada lado
+	add.l #1,(88,%a3)
+	add.l #1,(92,%a3)
+	sub.l #2,(72,%a3)
+	sub.l #2,(76,%a3)
+	cmpi.l #1,(72,%a3)
+	blt .Lgp_done
+	cmpi.l #2,(76,%a3)
+	blt .Lgp_done
 	move.l (16,%a3),%a1
-	move.l TitlePenW,%d0
-	cmpi.l #0,%d0
-	bge .Lgp_wp
-	move.l #2,%d0
-.Lgp_wp:
+	move.l TubePen,%d0
+	bpl .Lgp_gp
+	move.l #0,%d0
+.Lgp_gp:
 	LVO -342
-	move.l (16,%a3),%a1           ; linea de abajo
-	move.l (88,%a3),%d0
-	move.l (92,%a3),%d1
-	add.l (76,%a3),%d1
-	LVO -240                      ; Move
 	move.l (16,%a3),%a1
 	move.l (88,%a3),%d0
-	add.l (72,%a3),%d0
 	move.l (92,%a3),%d1
-	add.l (76,%a3),%d1
-	LVO -246                      ; Draw
-	move.l (16,%a3),%a1           ; y la de la derecha, hacia arriba
-	move.l (88,%a3),%d0
-	add.l (72,%a3),%d0
-	move.l (92,%a3),%d1
-	LVO -246
-.Lgp_knob:
-	; 4) lleno: tirador
-	cmpi.l #0,(80,%a3)
-	ble .Lgp_ticks
-	move.l CurBank,%a2
-	move.l #IDX_KNOBV,%d0
-	jsr KnSetImg
-	cmpi.l #0,%d0
-	beq .Lgp_ticks
-	move.l (88,%a3),(20,%a3)
-	move.l (92,%a3),%d0
-	add.l (76,%a3),%d0
-	sub.l (80,%a3),%d0
-	move.l %d0,(24,%a3)
-	move.l (72,%a3),(28,%a3)
-	move.l (80,%a3),(32,%a3)
-	move.l #1,(36,%a3)
-	move.l #1,(40,%a3)
-	move.l #1,(44,%a3)
-	jsr SkinRect
-.Lgp_ticks:
-	; 5) rayitas cada 10% (la del 50% mas larga), en blanco
-	move.l GfxBase,%a6
-	move.l (16,%a3),%a1
-	move.l TitlePenW,%d0
-	cmpi.l #0,%d0
-	bge .Lgp_tp
-	move.l #2,%d0
-.Lgp_tp:
-	LVO -342                      ; SetAPen
-	move.l #1,%d5                 ; i
-.Lgp_tl:
-	cmpi.l #10,%d5
-	bge .Lgp_done
+	move.l %d0,%d2
+	add.l (72,%a3),%d2
+	sub.l #1,%d2
+	move.l %d1,%d3
+	add.l (76,%a3),%d3
+	sub.l #1,%d3
+	LVO -306
+	; rayitas como en OS4: cada 10%, pegadas a la izquierda, largas en los
+	; impares (90, 70...) y cortas en los pares; gris oscuro con una luz
+	; debajo (grabadas). La parte llena las tapa despues.
+	move.l #4,%d6                 ; largo de las largas, como en OS4
+	move.l #1,%d5                 ; i = 1..9
+.Lgk_i:
 	move.l (76,%a3),%d1           ; y = y0 + alto - alto*i/10
 	move.l %d5,%d0
 	.short 0xC2C0                 ; mulu.w d0,d1
@@ -4656,35 +5446,107 @@ GaugePaint:
 	move.l (92,%a3),%d3
 	add.l (76,%a3),%d3
 	sub.l %d1,%d3
-	move.l (88,%a3),%d2           ; x
-	move.l (72,%a3),%d4           ; largo: ancho/2, o 3/4 en el 50%
-	sub.l #1,%d4
-	cmpi.l #5,%d5
-	beq .Lgp_half
-	lsr.l #1,%d4
-	bra .Lgp_len
-.Lgp_half:
-	move.l %d4,%d0
-	lsr.l #2,%d0
-	sub.l %d0,%d4
-.Lgp_len:
-	and.l #0xFFFF,%d4
-	cmpi.l #1,%d4
-	bge .Lgp_l1
-	move.l #1,%d4
-.Lgp_l1:
+	move.l %d6,%d4                ; largo
+	move.l %d5,%d0
+	and.l #1,%d0
+	bne .Lgk_long
+	move.l #2,%d4
+.Lgk_long:
 	move.l (16,%a3),%a1
-	move.l %d2,%d0
+	move.l TickPen,%d0
+	bpl .Lgk_p
+	move.l #1,%d0
+.Lgk_p:
+	LVO -342
+	move.l (16,%a3),%a1
+	move.l (88,%a3),%d0
 	move.l %d3,%d1
 	LVO -240                      ; Move
 	move.l (16,%a3),%a1
-	move.l %d2,%d0
+	move.l (88,%a3),%d0
 	add.l %d4,%d0
 	sub.l #1,%d0
 	move.l %d3,%d1
 	LVO -246                      ; Draw
+	move.l (16,%a3),%a1
+	move.l TitlePenW,%d0
+	bpl .Lgk_w
+	move.l #2,%d0
+.Lgk_w:
+	LVO -342
+	move.l (16,%a3),%a1
+	move.l (88,%a3),%d0
+	move.l %d3,%d1
+	add.l #1,%d1
+	LVO -240
+	move.l (16,%a3),%a1
+	move.l (88,%a3),%d0
+	add.l %d4,%d0
+	sub.l #1,%d0
+	move.l %d3,%d1
+	add.l #1,%d1
+	LVO -246
 	add.l #1,%d5
-	bra .Lgp_tl
+	cmpi.l #10,%d5
+	blt .Lgk_i
+	; lleno = alto * pct / 100, minimo 3 si hay algo
+	move.l (76,%a3),%d1
+	move.l (84,%a3),%d2
+	.short 0xC2C2                 ; mulu.w d2,d1
+	.short 0x82FC,100             ; divu.w #100,d1
+	and.l #0xFFFF,%d1
+	move.l %d1,%d5
+	cmpi.l #0,(84,%a3)
+	beq .Lgp_f2
+	cmpi.l #3,%d5
+	bge .Lgp_f2
+	move.l #3,%d5
+.Lgp_f2:
+	cmp.l (76,%a3),%d5
+	ble .Lgp_f3
+	move.l (76,%a3),%d5
+.Lgp_f3:
+	move.l %d5,(80,%a3)
+	cmpi.l #2,%d5
+	blt .Lgp_done
+	; 4) lleno: canto oscuro arriba y debajo el tirador de la skin
+	move.l (92,%a3),%d1
+	add.l (76,%a3),%d1
+	sub.l %d5,%d1                 ; y del canto
+	move.l %d1,(96,%a3)
+	move.l (16,%a3),%a1
+	move.l OutPen,%d0
+	bpl .Lgp_op2
+	move.l #1,%d0
+.Lgp_op2:
+	LVO -342
+	move.l (16,%a3),%a1
+	move.l (88,%a3),%d0
+	move.l (96,%a3),%d1
+	LVO -240                      ; Move
+	move.l (16,%a3),%a1
+	move.l (88,%a3),%d0
+	add.l (72,%a3),%d0
+	sub.l #1,%d0
+	move.l (96,%a3),%d1
+	LVO -246                      ; Draw
+	move.l CurBank,%a2
+	move.l #IDX_KNOBV,%d0
+	jsr KnSetImg
+	cmpi.l #0,%d0
+	beq .Lgp_done
+	move.l (88,%a3),(20,%a3)
+	move.l (96,%a3),%d0
+	add.l #1,%d0
+	move.l %d0,(24,%a3)
+	move.l (72,%a3),(28,%a3)
+	move.l (80,%a3),%d0
+	sub.l #1,%d0
+	move.l %d0,(32,%a3)
+	move.l #1,(36,%a3)
+	move.l #1,(40,%a3)
+	move.l #1,(44,%a3)
+	jsr SkinRect
 .Lgp_done:
 	.short 0x52B9
 	.long CntGauge
@@ -4770,7 +5632,8 @@ GaugeEntry:
 	move.l AllScreens,%d0
 	bne .Lge_scr
 	move.l (46,%a2),%d0
-	cmp.l (WBScreen,%pc),%d0
+	.short 0xB0B9            ; cmp.l WBScreen,%d0
+	.long WBScreen
 	bne .Lge_out
 .Lge_scr:
 	jsr IsGauge
@@ -4848,6 +5711,7 @@ NewCW:
 	SAVEALL
 	.short 0x52B9
 	.long InUse
+	jsr WBLineForget              ; a0 = ventana
 	move.l %a0,%d7
 	move.l %a6,%d6
 	move.l SysBase,%a6
@@ -4996,7 +5860,8 @@ KnobEntry:
 	; (salvo si el dibujo viene de ese mismo repintado)
 	.short 0x93C9                 ; suba.l a1,a1
 	LVO -294                      ; FindTask(NULL)
-	cmp.l (MainTask,%pc),%d0
+	.short 0xB0B9            ; cmp.l MainTask,%d0
+	.long MainTask
 	beq .Lke_out
 	move.l %d6,%d0
 	jsr MarkDirty
@@ -5625,6 +6490,141 @@ DsFill:
 	RESTALL
 	rts
 
+; Ds9(a4 = locales de DrawSkin): pinta la imagen ocupando todo el hueco.
+; Columnas: 2 de borde, relleno repitiendo la 3a, el centro, relleno con la
+; antepenultima y 2 de borde; igual con las filas.
+; Locales de DrawSkin: 0 bw, 4 bh, 8 sx, 12 rp, 20 gx, 24 gy, 28 gw, 32 gh,
+; 36 dx, 40 sy, 44 bitmap, 48 dy
+Ds9:
+	SAVEALL
+	lea (-176,%sp),%sp
+	move.l %sp,%a3
+	; columnas (dst, ancho, src, repetir) en 0..79
+	move.l (20,%a4),%d0           ; gx
+	move.l (36,%a4),%d1           ; dx
+	move.l (0,%a4),%d2            ; bw
+	move.l (28,%a4),%d3           ; gw
+	move.l (8,%a4),%d4            ; sx
+	move.l %a3,%a0
+	jsr Ds9Segs
+	; filas en 80..159
+	move.l (24,%a4),%d0
+	move.l (48,%a4),%d1
+	move.l (4,%a4),%d2
+	move.l (32,%a4),%d3
+	move.l (40,%a4),%d4
+	lea (80,%a3),%a0
+	jsr Ds9Segs
+	move.l GfxBase,%a6
+	move.l #0,(160,%a3)           ; i
+.L9_c:
+	move.l (160,%a3),%d0
+	lsl.l #4,%d0
+	move.l %a3,%a2                ; columna
+	adda.l %d0,%a2
+	cmpi.l #0,(4,%a2)
+	ble .L9_cn
+	move.l #0,(164,%a3)           ; j
+.L9_r:
+	move.l (164,%a3),%d0
+	lsl.l #4,%d0
+	move.l %a3,%a5                ; fila
+	adda.l %d0,%a5
+	adda.l #80,%a5
+	cmpi.l #0,(4,%a5)
+	ble .L9_rn
+	; repeticiones
+	move.l #0,(168,%a3)           ; a
+.L9_a:
+	move.l #0,(172,%a3)           ; b
+.L9_b:
+	move.l (8,%a2),%d0            ; x origen
+	move.l (8,%a5),%d1            ; y origen
+	move.l (0,%a2),%d2            ; x destino
+	move.l (0,%a5),%d3            ; y destino
+	move.l (4,%a2),%d4            ; ancho
+	move.l (4,%a5),%d5            ; alto
+	cmpi.l #0,(12,%a2)
+	beq .L9_nc
+	add.l (168,%a3),%d2
+	move.l #1,%d4
+.L9_nc:
+	cmpi.l #0,(12,%a5)
+	beq .L9_nr
+	add.l (172,%a3),%d3
+	move.l #1,%d5
+.L9_nr:
+	move.l (44,%a4),%a0
+	move.l (12,%a4),%a1
+	move.l #0xC0,%d6
+	LVO -606                      ; BltBitMapRastPort
+	; siguiente b
+	cmpi.l #0,(12,%a5)
+	beq .L9_bd
+	add.l #1,(172,%a3)
+	move.l (172,%a3),%d0
+	cmp.l (4,%a5),%d0
+	blt .L9_b
+.L9_bd:
+	cmpi.l #0,(12,%a2)
+	beq .L9_rn
+	add.l #1,(168,%a3)
+	move.l (168,%a3),%d0
+	cmp.l (4,%a2),%d0
+	blt .L9_a
+.L9_rn:
+	add.l #1,(164,%a3)
+	cmpi.l #5,(164,%a3)
+	blt .L9_r
+.L9_cn:
+	add.l #1,(160,%a3)
+	cmpi.l #5,(160,%a3)
+	blt .L9_c
+	lea (176,%sp),%sp
+	RESTALL
+	rts
+
+; Ds9Segs(a0 = 5 tramos, d0 = g0, d1 = d0 dibujo, d2 = tam dibujo, d3 = tam
+; hueco, d4 = s0 origen)  LEAF; usa d5
+Ds9Segs:
+	; la imagen a su tamano, centrada; el resto del hueco se rellena
+	; repitiendo su primera y su ultima columna (el margen, del color del
+	; marco), como los botones de OS4
+	move.l %d5,-(%sp)
+	move.l %d0,(0,%a0)            ; 0: nada
+	move.l #0,(4,%a0)
+	move.l %d4,(8,%a0)
+	move.l #0,(12,%a0)
+	move.l %d0,(16,%a0)           ; 1: antes, repitiendo la primera
+	move.l %d1,%d5
+	sub.l %d0,%d5
+	move.l %d5,(20,%a0)
+	move.l %d4,(24,%a0)
+	move.l #1,(28,%a0)
+	move.l %d1,(32,%a0)           ; 2: la imagen entera
+	move.l %d2,(36,%a0)
+	move.l %d4,(40,%a0)
+	move.l #0,(44,%a0)
+	move.l %d1,%d5                ; 3: despues, repitiendo la ultima
+	add.l %d2,%d5
+	move.l %d5,(48,%a0)
+	move.l %d0,%d5
+	add.l %d3,%d5
+	sub.l %d1,%d5
+	sub.l %d2,%d5
+	move.l %d5,(52,%a0)
+	move.l %d4,%d5
+	add.l %d2,%d5
+	sub.l #1,%d5
+	move.l %d5,(56,%a0)
+	move.l #1,(60,%a0)
+	move.l %d0,(64,%a0)           ; 4: nada
+	move.l #0,(68,%a0)
+	move.l %d4,(72,%a0)
+	move.l #0,(76,%a0)
+	move.l (%sp)+,%d5
+	rts
+
 ; DrawSkin(a2 = entrada del banco, d0 = indice, a4 = imagen, a5 = impDraw)
 ; Locales: 0 bw, 4 bh, 8 sx, 12 rp, 16 indice
 DrawSkin:
@@ -5643,6 +6643,10 @@ DrawSkin:
 	cmpi.l #5,%d0
 	beq .Lds_f2
 	cmpi.l #7,%d0
+	beq .Lds_f2
+	cmpi.l #2,%d0                 ; IDS_DISABLED
+	beq .Lds_f2
+	cmpi.l #8,%d0                 ; IDS_SELECTEDDISABLED
 	beq .Lds_f2
 	bra .Lds_f0
 .Lds_f1:
@@ -5777,6 +6781,16 @@ DrawSkin:
 .Lds_fi:
 	move.l %d1,(68,%sp)
 	move.l %sp,%a4
+	; boton de 6x6 o mas: se estira (bordes y flecha intactos, el fondo del
+	; boton se alarga) para que ocupe todo el hueco, como en OS4
+	cmpi.l #6,(0,%sp)
+	blt .Lds_fill
+	cmpi.l #6,(4,%sp)
+	blt .Lds_fill
+	move.l %d7,(48,%sp)           ; y destino para Ds9
+	jsr Ds9
+	bra .Lds_out
+.Lds_fill:
 	; arriba
 	move.l (20,%sp),%d2
 	move.l (24,%sp),%d3
@@ -5812,14 +6826,14 @@ DrawSkin:
 ; ===========================================================================
 	.data
 	.p2align 2
-Version:  .asciz "$VER: SkinPatch 1.4 (23.11.2026) Amigatronics"
+Version:  .asciz "$VER: SkinPatch 1.5 (7.12.2026) Amigatronics"
 WBName:   .asciz "Workbench"
 LayersName: .asciz "layers.library"
 TimerName: .asciz "timer.device"
 SysIName: .asciz "sysiclass"
 Template: .asciz "SKIN,ALLSCREENS/S,QUIT/S,LOG/K,STATS/K,BORDER/K/N"
 ProgName: .asciz "SkinPatch"
-Banner:   .asciz "SkinPatch 1.4 - by Amigatronics\n"
+Banner:   .asciz "SkinPatch 1.5 - by Amigatronics\n"
 MsgNoLibs:.asciz "SkinPatch: needs AmigaOS 3.0+ libraries (v39+)\n"
 MsgNoScreen: .asciz "SkinPatch: cannot lock the Workbench screen\n"
 MsgNoClass: .asciz "SkinPatch: cannot access sysiclass\n"
@@ -5830,6 +6844,7 @@ MsgActive: .asciz "SkinPatch active. Use \"SkinPatch QUIT\" or Ctrl-C to stop it
 MsgSent:  .asciz "Command sent to the running SkinPatch.\n"
 MsgNotRunning: .asciz "SkinPatch is not running.\n"
 MsgCantRemove: .asciz "SkinPatch: another program patched sysiclass later.\nRemove it first (or reboot). SkinPatch stays active.\n"
+MsgImgSt: .asciz "%-11s skin %ldx%ld hueco %ldx%ld vistas %ld pintadas %ld\n"
 MsgSizes: .asciz "Image sizes seen (width x height):\n"
 MsgDiag1: .asciz "Diagnostics: class %lx (%s), original dispatcher %lx\n"
 MsgDiag2: .asciz "  messages=%ld  OM_NEW=%ld (known type %ld)  IM_DRAW=%ld\n"
@@ -5845,7 +6860,7 @@ StatTab:
 	.long ST1, AllScreens, ST2, WBScreen, ST3, WBDri, ST4, CntAll, ST5, CntDraw
 	.long ST6, CntSkinned, ST7, CntMatched, ST8, CntBars, ST9, CntMarked, ST10, CntProcess
 	.long ST11, CntRpOK, ST12, CntRpGone, ST13, CntRpScreen, ST14, LastWinScr, ST15, CntTitles
-	.long ST16, LastPen, ST17, LastDri, ST18, DirtyN, ST19, InUse, ST20, CntTick, ST21, TimerOK, ST22, KnClass, ST23, KnCount, ST24, CntTkCall, ST25, CntTkWB, ST26, CntTkProp, ST27, CntTkAuto, ST28, LastPFlags, ST29, LastSigTask, ST30, KnImg, ST32, CntPg, ST33, CntPgPaint, ST34, CntExtra, ST35, PgClass, ST36, CntFrNow, ST37, GaugeClass, ST38, CntGauge, ST39, CntRebind, ST40, TubePen, ST41, TubeRGB, ST42, TubeRGB+4, ST43, TubeRGB+8, ST44, CntTubeNew, ST45, DbgFrBM, ST46, DbgFrWH, ST47, DbgPix, ST48, DbgPix+4, ST49, DbgRGB, ST50, TitlePen, ST51, TitlePenW, 0
+	.long ST16, LastPen, ST17, LastDri, ST18, DirtyN, ST19, InUse, ST20, CntTick, ST21, TimerOK, ST22, KnClass, ST23, KnCount, ST24, CntTkCall, ST25, CntTkWB, ST26, CntTkProp, ST27, CntTkAuto, ST28, LastPFlags, ST29, LastSigTask, ST30, KnImg, ST32, CntPg, ST33, CntPgPaint, ST34, CntExtra, ST35, PgClass, ST36, CntFrNow, ST37, GaugeClass, ST38, CntGauge, ST39, CntRebind, ST40, TubePen, ST41, TubeRGB, ST42, TubeRGB+4, ST43, TubeRGB+8, ST44, CntTubeNew, ST45, DbgFrBM, ST46, DbgFrWH, ST47, DbgPix, ST48, DbgPix+4, ST49, DbgRGB, ST50, TitlePen, ST51, TitlePenW, ST52, CntSized, ST53, TitleH, ST54, TitleOv, ST55, CntFixed, 0
 ST1:  .asciz "AllScreens        %ld\n"
 ST2:  .asciz "WBScreen          %lx\n"
 ST3:  .asciz "WBDri             %lx\n"
@@ -5896,6 +6911,10 @@ ST48: .asciz "frame pens 4-7    %lx\n"
 ST49: .asciz "last sample rgb   %lx\n"
 ST50: .asciz "black pen         %ld\n"
 ST51: .asciz "white pen         %ld\n"
+ST52: .asciz "buttons sized     %ld\n"
+ST53: .asciz "title height      %ld\n"
+ST54: .asciz "title forced      %ld\n"
+ST55: .asciz "gadgets moved     %ld\n"
 ST31: .asciz "task name         %s\n"
 MsgBye:   .asciz "SkinPatch stopped.\n"
 WBTaskName: .asciz "Workbench"
@@ -5919,6 +6938,8 @@ ReplyPort:     .space 4
 PubPort:       .space 4
 AllScreens:    .space 4
 FrBusy:        .space 4
+DisBusy:       .space 4
+WLTab:         .space 12*32
 FrSwap:        .space 12
 CntFrNow:      .space 4
 FrStack:       .space 4096
@@ -5928,6 +6949,8 @@ ExitLock:      .space 4
 SnapCur:       .space 16
 SnapTmp:       .space 16
 TubePen:       .space 4
+OutPen:        .space 4
+TickPen:       .space 4
 TubeRGB:       .space 12
 CntTubeNew:    .space 4
 DbgFrBM:       .space 4
@@ -6015,5 +7038,12 @@ DirBuf:        .space 260
 BankA:         .space BANK_SIZE
 BankB:         .space BANK_SIZE
 SeenTab:       .space 4*NUM_SKIN
+TopSet:        .space 4
+TitleH:        .space 4
+TitleOv:       .space 4
+CntSized:      .space 4
+CntFixed:      .space 4
+HitCnt:        .space 4*NUM_SKIN
+DrawCnt:       .space 4*NUM_SKIN
 ObjSem:        .space 48
 ObjTab:        .space 8*MAX_OBJ

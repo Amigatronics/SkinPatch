@@ -16,7 +16,7 @@
 	.set ID_ENABLED, 9
 	.set ID_UPDATE, 10
 	.set NUMBORDERS, 8
-	.set NUMHEIGHTS, 7
+	.set NUMHEIGHTS, 9
 	.set X1, 10
 	.set LW, 200
 	.set X2, X1+LW+14
@@ -1476,9 +1476,9 @@ BorderVals:
 BorderLabels:
 	.long BL0, BL1, BL2, BL3, BL4, BL5, BL6, BL7, 0
 HeightVals:
-	.long 0, 11, 13, 15, 17, 20, 24
+	.long 0, 11, 13, 15, 17, 20, 24, 28, 32
 HeightLabels:
-	.long HL0, HL1, HL2, HL3, HL4, HL5, HL6, 0
+	.long HL0, HL1, HL2, HL3, HL4, HL5, HL6, HL7, HL8, 0
 BtnTable:
 	.long ID_SAVE, TxtSave, ID_TEST, TxtTest, ID_USE, TxtUse, ID_CANCEL, TxtCancel, 0
 LibList:
@@ -1511,13 +1511,13 @@ CatName:    .asciz "skinprefs.catalog"
 LangVar:    .asciz "SkinPatch.language"
 English:    .asciz "english"
 	.p2align 2
-Version:  .asciz "$VER: SkinPrefs 1.4 (23.11.2026) Amigatronics"
+Version:  .asciz "$VER: SkinPrefs 1.5 (7.12.2026) Amigatronics"
 GTName:   .asciz "gadtools.library"
 NilName:  .asciz "NIL:"
 RunCmd:   .asciz "Run >NIL: SkinPatch"
 WinTitle: .asciz "SkinPrefs - by Amigatronics"
-ScrTitle: .asciz "SkinPrefs 1.4 - Amigatronics"
-TxtCredit: .asciz "SkinPatch 1.4 by Amigatronics"
+ScrTitle: .asciz "SkinPrefs 1.5 - Amigatronics"
+TxtCredit: .asciz "SkinPatch 1.5 by Amigatronics"
 LogoDir:  .asciz "SYS:Prefs/Skins"
 LogoName: .asciz "SkinPatch.logo"
 TxtUpdate: .asciz "Check for updates"
@@ -1525,10 +1525,10 @@ TxtUpLatest: .asciz "You have the latest version (%s)."
 TxtUpNew: .asciz "A new version is available: %s\n(you have %s)\n\nGet it from Aminet (util/wb/SkinPatch.lha)\nor with Hangar."
 TxtUpFail: .asciz "Could not check for updates.\n\nIs the Amiga connected to the Internet\n(TCP/IP stack running)?"
 TxtUpOK:  .asciz "OK"
-MyVersion: .asciz "1.4"
+MyVersion: .asciz "1.5"
 BsdName:  .asciz "bsdsocket.library"
 AminetHost: .asciz "aminet.net"
-HttpReq:  .ascii "GET /util/wb/SkinPatch.readme HTTP/1.0\r\nHost: aminet.net\r\nUser-Agent: SkinPrefs/1.4 (AmigaOS)\r\nConnection: close\r\n\r\n"
+HttpReq:  .ascii "GET /util/wb/SkinPatch.readme HTTP/1.0\r\nHost: aminet.net\r\nUser-Agent: SkinPrefs/1.5 (AmigaOS)\r\nConnection: close\r\n\r\n"
 HttpReqEnd:
 	.byte 0
 VerKey:   .asciz "Version:"
@@ -1559,6 +1559,8 @@ HL3: .asciz "15"
 HL4: .asciz "17"
 HL5: .asciz "20"
 HL6: .asciz "24"
+HL7: .asciz "28"
+HL8: .asciz "32"
 
 	.bss
 	.p2align 2
