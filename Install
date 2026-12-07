@@ -1,9 +1,9 @@
 ;
-; SkinPatch 1.4 installer - Amigatronics
+; SkinPatch 1.5 installer - Amigatronics
 ;
 (set @app-name "SkinPatch")
 (set @default-dest "SYS:Prefs")
-(set #ver "1.4")
+(set #ver "1.5")
 ; Find the drawer that holds the files (it contains SkinPrefs and Skins).
 (set #found 0)
 (set #src "")
