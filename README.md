@@ -4,25 +4,27 @@
 
 SkinPatch changes the look of the windows on the Workbench screen in the style of MorphOS skins. It comes with two skins: **Ofour**, an AmigaOS 4 styled skin by Oliver Hummel converted to work on AmigaOS 3.x, and **OfourBlack**, a dark version of it.
 
-- **Version:** 1.4
+- **Version:** 1.5
 - **Requires:** AmigaOS 3.0+, any 68000+ CPU
-- **Download:** [Aminet (util/wb)](https://aminet.net/package/util/wb/SkinPatch) · [Hangar](https://hangar.freemem.space)
+- **Download:** [GitHub Releases](https://github.com/Amigatronics/SkinPatch/releases) · [Aminet (util/wb)](https://aminet.net/package/util/wb/SkinPatch) · [Hangar](https://hangar.freemem.space)
 
 ## What gets skinned
 
-- Window gadgets: close, depth, zoom, iconify, screen depth, size, scroll arrows
+- Window gadgets: close, depth, zoom, iconify, screen depth, size, scroll arrows (AmigaOS 4 style boxed arrows)
 - The title bar: gradient background and centred title
 - The window frames (left, right and bottom), with adjustable width
 - The scroll bars of Workbench windows and of programs that use standard BOOPSI scrollers: knob and track drawn with the skin
+- The fill gauge of disk windows (AmigaOS 4 style)
 
 ## Features
 
-- **SkinPrefs:** preferences editor with preview, skin selection, title bar height (automatic or 11-24), frame width, "all screens" and "enabled"
+- **SkinPrefs:** preferences editor with preview, skin selection, title bar height (automatic or 11-32, it really sets the height of the title bars of new windows), frame width, "all screens" and "enabled"
+- Workbench window scroll arrows placed as in AmigaOS 4: square, above and to the left of the size gadget
 - Skins are plain IFF ILBM images, one drawer per title bar height
 - Works on native (OCS/ECS/AGA) and RTG screens
 - Works with the Workbench and with Directory Opus listers
 - Changes are applied live from SkinPrefs, no reboot needed
-- Small: SkinPatch is about 46 KB, SkinPrefs about 19 KB
+- Small: SkinPatch is about 53 KB, SkinPrefs about 19 KB
 - Installer script included; adds SkinPatch to `S:User-Startup`
 - SkinPrefs and installer in 9 languages (EN, ES, DE, IT, FR, PL, CA, EU, GL)
 - `Tools/mos2skin.py`: Python 3 converter for MorphOS skins (runs on PC)
@@ -36,9 +38,16 @@ Unpack the archive and double-click **Install**. Read `ReadMe.txt` for details a
 
 SkinPatch patches `sysiclass`, `propgclass`, `SetWindowTitles`, `CloseWindow` and `(New)ModifyProp`. If other programs (VisualPrefs, MCP, TitleShadow...) patch the same functions after it, SkinPatch cannot be stopped safely and stays active until you reboot.
 
-Tested on AmigaOS 3.2 (CaffeineOS) under WinUAE and on a real Amiga with AmigaOS 3.2.3 and PiStorm.
+Tested on AmigaOS 3.2 (CaffeineOS) and AmigaOS 3.2.3 (RTG) under WinUAE, and on a real Amiga with AmigaOS 3.2.3 and PiStorm.
 
 ## History
+
+**1.5**
+- AmigaOS 4 style border gadgets: the scroll arrows sit in small boxes and the size gadget is an outlined triangle; on Workbench windows the arrows are placed as in AmigaOS 4 (square, above and to the left of the size gadget) and the right and bottom frames have the same width
+- The title bar height chosen in SkinPrefs now really sets the height of the title bars of new windows (11 to 32), with the gadgets at full height, whatever the Workbench font
+- AmigaOS 4 style disk fill gauge: light grey tube with tick marks
+- Fixed: after resizing a window on an RTG screen, a dotted pattern could stay over the scroll arrows or the title bar gadgets
+- OfourBlack: the gadgets of inactive windows are light grey, like their frames
 
 **1.4**
 - The Workbench font or screen mode can be changed again while SkinPatch is running (the screen was kept locked); SkinPatch follows the new Workbench screen by itself
