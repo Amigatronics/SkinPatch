@@ -9,7 +9,7 @@ CREDIT = ("Isra Ortuño (Gogeta) - Amigatronics\n"
 
 DOCS = {}
 
-DOCS['LeemeES.txt'] = ('latin-1', """SkinPatch 1.5 - skins de ventanas para AmigaOS 3.x
+DOCS['LeemeES.txt'] = ('latin-1', """SkinPatch 1.6 - skins de ventanas para AmigaOS 3.x
 ==================================================
 
 {credit}
@@ -70,6 +70,10 @@ Notas
   - Si otros programas modifican las mismas funciones del sistema después
     que SkinPatch (VisualPrefs, MCP, TitleShadow...), SkinPatch no se puede
     detener y sigue activo hasta que reinicies.
+  - Al cambiar la altura de la barra o el marco, los cajones abiertos del
+    Workbench se cierran y se vuelven a abrir con las medidas nuevas (hace
+    falta AmigaOS 3.5 o posterior). Las ventanas de los programas cambian
+    cuando las cierras y las abres.
   - La documentación completa (en inglés) está en ReadMe.txt.
 
 
@@ -81,7 +85,7 @@ si te gusta, escríbele un correo). OfourBlack es una versión recoloreada
 de Ofour; todo el mérito del diseño original es de Oliver Hummel.
 """)
 
-DOCS['LiesmichDE.txt'] = ('latin-1', """SkinPatch 1.5 - Fenster-Skins für AmigaOS 3.x
+DOCS['LiesmichDE.txt'] = ('latin-1', """SkinPatch 1.6 - Fenster-Skins für AmigaOS 3.x
 =============================================
 
 {credit}
@@ -144,6 +148,10 @@ Hinweise
   - Wenn andere Programme dieselben Systemfunktionen nach SkinPatch
     patchen (VisualPrefs, MCP, TitleShadow...), kann SkinPatch nicht
     beendet werden und bleibt bis zum Neustart aktiv.
+  - Wenn Sie die Höhe der Titelleiste oder den Rahmen ändern, werden die
+    offenen Workbench-Schubladen geschlossen und mit den neuen Maßen
+    wieder geöffnet (ab AmigaOS 3.5). Programmfenster ändern sich, wenn
+    Sie sie schließen und neu öffnen.
   - Die vollständige Anleitung (auf Englisch) steht in ReadMe.txt.
 
 
@@ -155,7 +163,7 @@ Ihnen gefällt, schreiben Sie ihm eine Mail). OfourBlack ist eine
 umgefärbte Version von Ofour; die Grafiken stammen von Oliver Hummel.
 """)
 
-DOCS['LeggimiIT.txt'] = ('latin-1', """SkinPatch 1.5 - skin per le finestre di AmigaOS 3.x
+DOCS['LeggimiIT.txt'] = ('latin-1', """SkinPatch 1.6 - skin per le finestre di AmigaOS 3.x
 ===================================================
 
 {credit}
@@ -217,6 +225,10 @@ Note
   - Se altri programmi modificano le stesse funzioni del sistema dopo
     SkinPatch (VisualPrefs, MCP, TitleShadow...), SkinPatch non può essere
     fermato e resta attivo fino al riavvio.
+  - Quando cambi l'altezza della barra o il bordo, i cassetti aperti del
+    Workbench vengono chiusi e riaperti con le nuove misure (serve
+    AmigaOS 3.5 o successivo). Le finestre dei programmi cambiano quando
+    le chiudi e le riapri.
   - La documentazione completa (in inglese) è in ReadMe.txt.
 
 
@@ -228,7 +240,7 @@ se ti piace, mandagli una e-mail). OfourBlack è una versione ricolorata
 di Ofour; tutto il merito della grafica originale è di Oliver Hummel.
 """)
 
-DOCS['LisezmoiFR.txt'] = ('latin-1', """SkinPatch 1.5 - skins de fenêtres pour AmigaOS 3.x
+DOCS['LisezmoiFR.txt'] = ('latin-1', """SkinPatch 1.6 - skins de fenêtres pour AmigaOS 3.x
 ==================================================
 
 {credit}
@@ -291,6 +303,10 @@ Remarques
   - Si d'autres programmes modifient les mêmes fonctions du système après
     SkinPatch (VisualPrefs, MCP, TitleShadow...), SkinPatch ne peut pas
     être arrêté et reste actif jusqu'au redémarrage.
+  - Quand vous changez la hauteur de la barre ou le cadre, les tiroirs
+    ouverts du Workbench sont fermés puis rouverts avec les nouvelles
+    dimensions (AmigaOS 3.5 ou plus récent). Les fenêtres des programmes
+    changent quand vous les fermez et les rouvrez.
   - La documentation complète (en anglais) est dans ReadMe.txt.
 
 
@@ -302,7 +318,7 @@ s'il vous plaît, envoyez-lui un e-mail). OfourBlack est une version
 recolorée d'Ofour ; tout le mérite du graphisme revient à Oliver Hummel.
 """)
 
-DOCS['CzytajPL.txt'] = ('iso-8859-2', """SkinPatch 1.5 - skórki okien dla AmigaOS 3.x
+DOCS['CzytajPL.txt'] = ('iso-8859-2', """SkinPatch 1.6 - skórki okien dla AmigaOS 3.x
 ============================================
 
 {credit}
@@ -364,6 +380,10 @@ Uwagi
   - Jeśli inne programy zmieniają te same funkcje systemu po SkinPatch
     (VisualPrefs, MCP, TitleShadow...), SkinPatch nie może zostać
     zatrzymany i działa do ponownego uruchomienia.
+  - Po zmianie wysokości paska lub ramki otwarte szuflady Workbencha są
+    zamykane i otwierane ponownie z nowymi wymiarami (wymaga AmigaOS 3.5
+    lub nowszego). Okna programów zmieniają się po ich zamknięciu
+    i ponownym otwarciu.
   - Pełna dokumentacja (po angielsku) jest w pliku ReadMe.txt.
 
 
@@ -376,7 +396,7 @@ przekolorowana wersja Ofour; cała zasługa za grafikę należy do Olivera
 Hummela.
 """)
 
-DOCS['LlegeixmeCA.txt'] = ('latin-1', """SkinPatch 1.5 - skins de finestres per a AmigaOS 3.x
+DOCS['LlegeixmeCA.txt'] = ('latin-1', """SkinPatch 1.6 - skins de finestres per a AmigaOS 3.x
 ====================================================
 
 {credit}
@@ -438,6 +458,10 @@ Notes
   - Si altres programes modifiquen les mateixes funcions del sistema
     després de SkinPatch (VisualPrefs, MCP, TitleShadow...), SkinPatch no
     es pot aturar i continua actiu fins que reiniciïs.
+  - En canviar l'alçada de la barra o el marc, els calaixos oberts del
+    Workbench es tanquen i es tornen a obrir amb les mides noves (cal
+    AmigaOS 3.5 o posterior). Les finestres dels programes canvien quan
+    les tanques i les tornes a obrir.
   - La documentació completa (en anglès) és a ReadMe.txt.
 
 
@@ -449,7 +473,7 @@ si t'agrada, envia-li un correu). OfourBlack és una versió recolorida
 d'Ofour; tot el mèrit del disseny original és d'Oliver Hummel.
 """)
 
-DOCS['IrakurriEU.txt'] = ('latin-1', """SkinPatch 1.5 - AmigaOS 3.x-ko leihoen azalak
+DOCS['IrakurriEU.txt'] = ('latin-1', """SkinPatch 1.6 - AmigaOS 3.x-ko leihoen azalak
 =============================================
 
 {credit}
@@ -514,6 +538,10 @@ Oharrak
   - Beste programa batzuek sistemaren funtzio berberak aldatzen badituzte
     SkinPatch-en ondoren (VisualPrefs, MCP, TitleShadow...), SkinPatch ezin
     da gelditu eta aktibo jarraitzen du berrabiarazi arte.
+  - Barraren altuera edo markoa aldatzean, Workbench-eko tiradera irekiak
+    itxi eta neurri berriekin berriro irekitzen dira (AmigaOS 3.5 edo
+    berriagoa behar da). Programen leihoak itxi eta berriro irekitzean
+    aldatzen dira.
   - Dokumentazio osoa (ingelesez) ReadMe.txt fitxategian dago.
 
 
@@ -526,7 +554,7 @@ birkoloreztatua da; jatorrizko diseinuaren merezimendu guztia Oliver
 Hummel-ena da.
 """)
 
-DOCS['LeameGL.txt'] = ('latin-1', """SkinPatch 1.5 - skins de xanelas para AmigaOS 3.x
+DOCS['LeameGL.txt'] = ('latin-1', """SkinPatch 1.6 - skins de xanelas para AmigaOS 3.x
 =================================================
 
 {credit}
@@ -588,6 +616,10 @@ Notas
   - Se outros programas modifican as mesmas funcións do sistema despois
     de SkinPatch (VisualPrefs, MCP, TitleShadow...), SkinPatch non se pode
     deter e segue activo ata que reinicies.
+  - Ao cambiar a altura da barra ou o marco, os caixóns abertos do
+    Workbench péchanse e vólvense abrir coas medidas novas (fai falta
+    AmigaOS 3.5 ou posterior). As xanelas dos programas cambian cando as
+    pechas e as volves abrir.
   - A documentación completa (en inglés) está en ReadMe.txt.
 
 

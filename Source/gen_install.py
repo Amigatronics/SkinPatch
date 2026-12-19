@@ -2,7 +2,7 @@
 """Genera el script Install de SkinPatch con selector de 9 idiomas.
 Uso: python3 gen_install.py <fichero de salida>"""
 import sys
-VER = '1.5'
+VER = '1.6'
 # orden del selector: (directorio de catalogo / @language, nombre, codificacion)
 LANGS = [('english', 'English', 'latin-1'), ('español', 'Español', 'latin-1'),
          ('deutsch', 'Deutsch', 'latin-1'), ('italiano', 'Italiano', 'latin-1'),
@@ -22,15 +22,15 @@ M['welcome'] = [
     'Ongi etorri SkinPatch #V instalaziora\nAmigatronics-en eskutik',
     'Benvido á instalación de SkinPatch #V\nde Amigatronics']
 M['intro'] = [
-    'SkinPatch #V\nWindow skins for AmigaOS 3.x\n\nby Amigatronics\namigatronics.com / en.amigatronics.com\n\nThis will install:\n\n  SkinPatch   in C:\n  SkinPrefs   in SYS:Prefs\n  Skins       in SYS:Prefs/Skins\n  Catalogs    in LOCALE:Catalogs\n\nand add SkinPatch to S:User-Startup.\n\nInstalling from: ',
-    'SkinPatch #V\nSkins de ventanas para AmigaOS 3.x\n\nde Amigatronics\namigatronics.com / en.amigatronics.com\n\nSe instalará:\n\n  SkinPatch   en C:\n  SkinPrefs   en SYS:Prefs\n  Skins       en SYS:Prefs/Skins\n  Catálogos   en LOCALE:Catalogs\n\ny se añadirá SkinPatch a S:User-Startup.\n\nInstalando desde: ',
-    'SkinPatch #V\nFenster-Skins für AmigaOS 3.x\n\nvon Amigatronics\namigatronics.com / en.amigatronics.com\n\nInstalliert wird:\n\n  SkinPatch   nach C:\n  SkinPrefs   nach SYS:Prefs\n  Skins       nach SYS:Prefs/Skins\n  Kataloge    nach LOCALE:Catalogs\n\nund SkinPatch wird in S:User-Startup eingetragen.\n\nInstallation von: ',
-    'SkinPatch #V\nSkin per le finestre di AmigaOS 3.x\n\ndi Amigatronics\namigatronics.com / en.amigatronics.com\n\nVerranno installati:\n\n  SkinPatch   in C:\n  SkinPrefs   in SYS:Prefs\n  Skin        in SYS:Prefs/Skins\n  Cataloghi   in LOCALE:Catalogs\n\ne SkinPatch verrà aggiunto a S:User-Startup.\n\nInstallazione da: ',
-    'SkinPatch #V\nSkins de fenêtres pour AmigaOS 3.x\n\npar Amigatronics\namigatronics.com / en.amigatronics.com\n\nSeront installés :\n\n  SkinPatch   dans C:\n  SkinPrefs   dans SYS:Prefs\n  Skins       dans SYS:Prefs/Skins\n  Catalogues  dans LOCALE:Catalogs\n\net SkinPatch sera ajouté à S:User-Startup.\n\nInstallation depuis : ',
-    'SkinPatch #V\nSkórki okien dla AmigaOS 3.x\n\nod Amigatronics\namigatronics.com / en.amigatronics.com\n\nZostaną zainstalowane:\n\n  SkinPatch   w C:\n  SkinPrefs   w SYS:Prefs\n  Skórki      w SYS:Prefs/Skins\n  Katalogi    w LOCALE:Catalogs\n\na SkinPatch zostanie dodany do S:User-Startup.\n\nInstalacja z: ',
-    "SkinPatch #V\nSkins de finestres per a AmigaOS 3.x\n\nd'Amigatronics\namigatronics.com / en.amigatronics.com\n\nS'instal·larà:\n\n  SkinPatch   a C:\n  SkinPrefs   a SYS:Prefs\n  Skins       a SYS:Prefs/Skins\n  Catàlegs    a LOCALE:Catalogs\n\ni s'afegirà SkinPatch a S:User-Startup.\n\nS'instal·la des de: ",
-    'SkinPatch #V\nAmigaOS 3.x-ko leihoen azalak\n\nAmigatronics-en eskutik\namigatronics.com / en.amigatronics.com\n\nHau instalatuko da:\n\n  SkinPatch   C:-n\n  SkinPrefs   SYS:Prefs-en\n  Azalak      SYS:Prefs/Skins-en\n  Katalogoak  LOCALE:Catalogs-en\n\neta SkinPatch S:User-Startup-era gehituko da.\n\nHemendik instalatzen: ',
-    'SkinPatch #V\nSkins de xanelas para AmigaOS 3.x\n\nde Amigatronics\namigatronics.com / en.amigatronics.com\n\nInstalarase:\n\n  SkinPatch   en C:\n  SkinPrefs   en SYS:Prefs\n  Skins       en SYS:Prefs/Skins\n  Catálogos   en LOCALE:Catalogs\n\ne engadirase SkinPatch a S:User-Startup.\n\nInstalando desde: ']
+    'SkinPatch #V\nWindow skins for AmigaOS 3.x\namigatronics.com / en.amigatronics.com\n\nThis will install:\n  SkinPatch   in C:\n  SkinPrefs   in SYS:Prefs\n  Skins       in SYS:Prefs/Skins\n  Catalogs    in LOCALE:Catalogs\nand add SkinPatch to S:User-Startup.\n\nInstalling from: ',
+    'SkinPatch #V\nSkins de ventanas para AmigaOS 3.x\namigatronics.com / en.amigatronics.com\n\nSe instalará:\n  SkinPatch   en C:\n  SkinPrefs   en SYS:Prefs\n  Skins       en SYS:Prefs/Skins\n  Catálogos   en LOCALE:Catalogs\ny se añadirá SkinPatch a S:User-Startup.\n\nInstalando desde: ',
+    'SkinPatch #V\nFenster-Skins für AmigaOS 3.x\namigatronics.com / en.amigatronics.com\n\nInstalliert wird:\n  SkinPatch   nach C:\n  SkinPrefs   nach SYS:Prefs\n  Skins       nach SYS:Prefs/Skins\n  Kataloge    nach LOCALE:Catalogs\nund SkinPatch wird in S:User-Startup eingetragen.\n\nInstallation von: ',
+    'SkinPatch #V\nSkin per le finestre di AmigaOS 3.x\namigatronics.com / en.amigatronics.com\n\nVerranno installati:\n  SkinPatch   in C:\n  SkinPrefs   in SYS:Prefs\n  Skin        in SYS:Prefs/Skins\n  Cataloghi   in LOCALE:Catalogs\ne SkinPatch verrà aggiunto a S:User-Startup.\n\nInstallazione da: ',
+    'SkinPatch #V\nSkins de fenêtres pour AmigaOS 3.x\namigatronics.com / en.amigatronics.com\n\nSeront installés :\n  SkinPatch   dans C:\n  SkinPrefs   dans SYS:Prefs\n  Skins       dans SYS:Prefs/Skins\n  Catalogues  dans LOCALE:Catalogs\net SkinPatch sera ajouté à S:User-Startup.\n\nInstallation depuis : ',
+    'SkinPatch #V\nSkórki okien dla AmigaOS 3.x\namigatronics.com / en.amigatronics.com\n\nZostaną zainstalowane:\n  SkinPatch   w C:\n  SkinPrefs   w SYS:Prefs\n  Skórki      w SYS:Prefs/Skins\n  Katalogi    w LOCALE:Catalogs\na SkinPatch zostanie dodany do S:User-Startup.\n\nInstalacja z: ',
+    "SkinPatch #V\nSkins de finestres per a AmigaOS 3.x\namigatronics.com / en.amigatronics.com\n\nS'instal·larà:\n  SkinPatch   a C:\n  SkinPrefs   a SYS:Prefs\n  Skins       a SYS:Prefs/Skins\n  Catàlegs    a LOCALE:Catalogs\ni s'afegirà SkinPatch a S:User-Startup.\n\nS'instal·la des de: ",
+    'SkinPatch #V\nAmigaOS 3.x-ko leihoen azalak\namigatronics.com / en.amigatronics.com\n\nHau instalatuko da:\n  SkinPatch   C:-n\n  SkinPrefs   SYS:Prefs-en\n  Azalak      SYS:Prefs/Skins-en\n  Katalogoak  LOCALE:Catalogs-en\neta SkinPatch S:User-Startup-era gehituko da.\n\nHemendik instalatzen: ',
+    'SkinPatch #V\nSkins de xanelas para AmigaOS 3.x\namigatronics.com / en.amigatronics.com\n\nInstalarase:\n  SkinPatch   en C:\n  SkinPrefs   en SYS:Prefs\n  Skins       en SYS:Prefs/Skins\n  Catálogos   en LOCALE:Catalogs\ne engadirase SkinPatch a S:User-Startup.\n\nInstalando desde: ']
 M['olddir'] = [
     'There is a DIRECTORY called C:SkinPatch (left by an older failed installation).\n\nDelete it from a Shell with:\n  Delete C:SkinPatch ALL\nand run the installer again.',
     'Hay un CAJÓN llamado C:SkinPatch (de una instalación anterior que falló).\n\nBórralo desde una Shell con:\n  Delete C:SkinPatch ALL\ny vuelve a ejecutar el instalador.',
@@ -120,7 +120,7 @@ DOCS = ['ReadMe.txt', 'LeemeES.txt', 'LiesmichDE.txt', 'LeggimiIT.txt', 'Lisezmo
         'LlegeixmeCA.txt', 'IrakurriEU.txt', 'LeameGL.txt']
 
 def q(s):
-    return '"' + s.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n').replace('#V', '" #ver "') + '"'
+    return '"' + s.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n').replace('#V', VER) + '"'
 
 def sel(key):
     # cada idioma en su codificacion: el polaco en ISO-8859-2 (como bytes dentro del fichero Latin-1)

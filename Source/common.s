@@ -616,12 +616,14 @@ LoadOne:
 	move.l ILChunky,%a4            ; destino: fila actual
 	move.l #0,%d7                 ; y
 .Llo_row:
-	cmp.l (ILH,%pc),%d7
+	.short 0xBEB9                 ; cmp.l ILH,d7
+	.long ILH
 	bge .Llo_decoded
 	move.l #0,%d6                 ; plano
 .Llo_plane:
 	move.l ILPl,%d0
-	add.l (ILMask,%pc),%d0               ; masking 1 = plano extra de mascara
+	.short 0xD0B9                 ; add.l ILMask,d0
+	.long ILMask               ; masking 1 = plano extra de mascara
 	cmp.l %d0,%d6
 	bge .Llo_rowdone
 	; descomprimir una fila de plano en RowBuf
@@ -674,7 +676,8 @@ LoadOne:
 	bra .Llo_rle
 .Llo_gotrow:
 	; aplicar el plano (salvo el de mascara)
-	cmp.l (ILPl,%pc),%d6
+	.short 0xBCB9                 ; cmp.l ILPl,d6
+	.long ILPl
 	bge .Llo_nextplane
 	move.l #1,%d3
 	lsl.l %d6,%d3                 ; bit del plano
@@ -682,12 +685,14 @@ LoadOne:
 	move.l %a4,%a1
 	move.l #0,%d4                 ; x
 .Llo_byte:
-	cmp.l (ILW,%pc),%d4
+	.short 0xB8B9                 ; cmp.l ILW,d4
+	.long ILW
 	bge .Llo_nextplane
 	move.b (%a0)+,%d1
 	move.l #8,%d2
 .Llo_bit:
-	cmp.l (ILW,%pc),%d4
+	.short 0xB8B9                 ; cmp.l ILW,d4
+	.long ILW
 	bge .Llo_nextplane
 	move.l %d1,%d0
 	and.l #0x80,%d0
@@ -704,7 +709,8 @@ LoadOne:
 	add.l #1,%d6
 	bra .Llo_plane
 .Llo_rowdone:
-	adda.l (ILW,%pc),%a4
+	.short 0xD9F9                 ; adda.l ILW,a4
+	.long ILW
 	add.l #1,%d7
 	bra .Llo_row
 .Llo_decoded:
@@ -823,7 +829,7 @@ LoadOne:
 
 ; GetByte -> d0 (siguiente byte del BODY, 0 si se acaba)  usa a3   LEAF
 GetByte:
-	move.l (ILBodyEnd,%pc),%d1
+	move.l ILBodyEnd,%d1
 	move.l #0,%d0
 	cmp.l %a3,%d1
 	bls .Lgb_end
@@ -834,7 +840,8 @@ GetByte:
 ; CmapLum(d0 = indice de color) -> d0 = brillo (r+g+b)/3 segun el CMAP  (usa d3)
 CmapLum:
 	move.l %d3,-(%sp)
-	cmp.l (ILCmapN,%pc),%d0
+	.short 0xB0B9                 ; cmp.l ILCmapN,d0
+	.long ILCmapN
 	blt .Lcl_ok
 	move.l #255,%d0
 	bra .Lcl_ret

@@ -5,8 +5,8 @@ Uso: python3 mkcatalog.py <carpeta de salida>"""
 import os, struct, sys
 from translations import IDS, LANGS, strings
 
-VERSION = '1.4'
-DATE = '23.11.2026'
+VERSION = '1.6'
+DATE = '19.12.2026'
 LIMITS = {2: 23, 3: 20, 4: 20, 7: 11, 8: 11, 9: 11, 10: 11, 11: 21, 12: 21, 20: 23}
 for n in range(13, 20):
     LIMITS[n] = 21

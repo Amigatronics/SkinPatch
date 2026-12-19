@@ -2,6 +2,7 @@
 ; AmigaOS 3.x, GadTools.  Isra Ortuno - Amigatronics
 
 	.include "common.s"
+	.include "render.s"
 
 	.set MAXSKINS, 64
 	.set NAMELEN, 32
@@ -157,6 +158,7 @@ Main:
 	jsr FreeBank
 	lea LogoBank,%a2
 	jsr FreeBank
+	jsr GenExit
 	move.l GadToolsBase,%a6
 	move.l VisInfo,%a0
 	LVO -132                      ; FreeVisualInfo
@@ -223,7 +225,8 @@ CalcLayout:
 	move.l %d0,LHv
 	; checkbox
 	move.l LYv,%d0
-	add.l (Gv,%pc),%d0
+	.short 0xD0B9                 ; add.l Gv,d0
+	.long Gv
 	add.l #8,%d0
 	move.l %d0,KYv
 	; activado
@@ -232,7 +235,8 @@ CalcLayout:
 	; ancho del marco
 	add.l #12+8,%d0
 	move.l %d0,FYv
-	add.l (Gv,%pc),%d0
+	.short 0xD0B9                 ; add.l Gv,d0
+	.long Gv
 	; vista previa
 	add.l #8,%d0
 	add.l %d1,%d0
@@ -243,9 +247,11 @@ CalcLayout:
 	add.l #PH,%d0                 ; PY+PH
 	add.l #6,%d0
 	move.l %d0,UYv                ; boton de buscar actualizaciones
-	add.l (Gv,%pc),%d0
+	.short 0xD0B9                 ; add.l Gv,d0
+	.long Gv
 	move.l LYv,%d2
-	add.l (LHv,%pc),%d2                 ; LY+LH
+	.short 0xD4B9                 ; add.l LHv,d2
+	.long LHv                 ; LY+LH
 	add.l #6,%d2
 	move.l %d2,LogoYv             ; logo debajo de la lista
 	add.l #LOGOBH,%d2
@@ -255,7 +261,8 @@ CalcLayout:
 .Lcl_a:
 	add.l #10,%d0
 	move.l %d0,BYv
-	add.l (Gv,%pc),%d0
+	.short 0xD0B9                 ; add.l Gv,d0
+	.long Gv
 	add.l #8,%d0
 	add.l %d1,%d0
 	move.l %d0,CRYv               ; linea base de los creditos
@@ -486,9 +493,11 @@ InitSelection:
 MkGad:
 	SAVEALL
 	lea NG,%a2
-	add.l (BLv,%pc),%d1
+	.short 0xD2B9                 ; add.l BLv,d1
+	.long BLv
 	move.w %d1,(%a2)
-	add.l (BTv,%pc),%d2
+	.short 0xD4B9                 ; add.l BTv,d2
+	.long BTv
 	move.w %d2,(2,%a2)
 	move.w %d3,(4,%a2)
 	move.w %d4,(6,%a2)
@@ -993,9 +1002,11 @@ DrawAll:
 	move.l GadToolsBase,%a6
 	move.l WinRP,%a0
 	move.l #X2,%d0
-	add.l (BLv,%pc),%d0
+	.short 0xD0B9                 ; add.l BLv,d0
+	.long BLv
 	move.l PYv,%d1
-	add.l (BTv,%pc),%d1
+	.short 0xD2B9                 ; add.l BTv,d1
+	.long BTv
 	move.l #RW,%d2
 	move.l #PH,%d3
 	LVO -120                      ; DrawBevelBoxA
@@ -1045,13 +1056,15 @@ DrawLogo:
 	move.l %d4,%d0
 	lsr.l #1,%d0
 	sub.l %d0,%d2
-	add.l (BLv,%pc),%d2
+	.short 0xD4B9                 ; add.l BLv,d2
+	.long BLv
 	move.l LogoYv,%d3
 	add.l #LOGOBH/2,%d3
 	move.l %d5,%d0
 	lsr.l #1,%d0
 	sub.l %d0,%d3
-	add.l (BTv,%pc),%d3
+	.short 0xD6B9                 ; add.l BTv,d3
+	.long BTv
 	move.l GfxBase,%a6
 	move.l LogoBank+BE_BM,%a0
 	move.l #0,%d0
@@ -1067,8 +1080,10 @@ DrawLogo:
 TextAt:
 	SAVEALL
 	move.l %a0,%a2
-	add.l (BLv,%pc),%d0
-	add.l (BTv,%pc),%d1
+	.short 0xD0B9                 ; add.l BLv,d0
+	.long BLv
+	.short 0xD2B9                 ; add.l BTv,d1
+	.long BTv
 	move.l %d0,%d4
 	move.l %d1,%d5
 	move.l GfxBase,%a6
@@ -1096,14 +1111,18 @@ DrawPreview:
 	LVO -342                      ; SetAPen 0
 	move.l WinRP,%a1
 	move.l #X2+2,%d0
-	add.l (BLv,%pc),%d0
+	.short 0xD0B9                 ; add.l BLv,d0
+	.long BLv
 	move.l PYv,%d1
-	add.l (BTv,%pc),%d1
+	.short 0xD2B9                 ; add.l BTv,d1
+	.long BTv
 	add.l #1,%d1
 	move.l #X2+RW-3,%d2
-	add.l (BLv,%pc),%d2
+	.short 0xD4B9                 ; add.l BLv,d2
+	.long BLv
 	move.l PYv,%d3
-	add.l (BTv,%pc),%d3
+	.short 0xD6B9                 ; add.l BTv,d3
+	.long BTv
 	add.l #PH-2,%d3
 	LVO -306                      ; RectFill
 	move.l PrevCount,%d0
@@ -1118,9 +1137,11 @@ DrawPreview:
 	move.l #0,%d7                 ; fila (0 activa, 1 inactiva)
 .Ldp_row:
 	move.l #X2+4,%d2
-	add.l (BLv,%pc),%d2                 ; x
+	.short 0xD4B9                 ; add.l BLv,d2
+	.long BLv                 ; x
 	move.l PYv,%d3
-	add.l (BTv,%pc),%d3
+	.short 0xD6B9                 ; add.l BTv,d3
+	.long BTv
 	add.l #6,%d3
 	cmpi.l #0,%d7
 	beq .Ldp_r0
@@ -1142,7 +1163,8 @@ DrawPreview:
 	move.l %d4,%a3                ; fw
 .Ldp_bar:
 	move.l #X2+RW-4,%d1
-	add.l (BLv,%pc),%d1
+	.short 0xD2B9                 ; add.l BLv,d1
+	.long BLv
 	sub.l %d2,%d1                 ; sitio que queda
 	ble .Ldp_bardone
 	move.l %a3,%d4
@@ -1182,7 +1204,8 @@ DrawPreview:
 	move.l #28,%d5
 .Ldp_h:
 	move.l #X2+RW-6,%d1
-	add.l (BLv,%pc),%d1
+	.short 0xD2B9                 ; add.l BLv,d1
+	.long BLv
 	sub.l %d2,%d1                 ; sitio que queda
 	ble .Ldp_rowdone
 	move.l %d4,%a3                ; guardar fw
@@ -1235,6 +1258,7 @@ LoadPreview:
 	bne .Llp_h
 	move.l AutoH,%d0
 .Llp_h:
+	move.l %d0,HOver
 	move.l %a3,%a0
 	jsr ResolveSkinDir
 	cmpi.l #0,%d0
@@ -1244,6 +1268,15 @@ LoadPreview:
 	move.l #NUM_SKIN,%d0
 	jsr LoadBank
 	move.l %d0,PrevCount
+	; si la skin trae receta, la vista previa la dibuja el mismo motor
+	lea PathBuf,%a0
+	lea DirBuf,%a1
+	move.l #256,%d0
+	jsr StrCpy
+	move.l #BankP,CurBank
+	move.l Screen,WBScreen
+	jsr GenRead
+	jsr GenSwap
 .Llp_ret:
 	RESTALL
 	rts
@@ -1511,13 +1544,13 @@ CatName:    .asciz "skinprefs.catalog"
 LangVar:    .asciz "SkinPatch.language"
 English:    .asciz "english"
 	.p2align 2
-Version:  .asciz "$VER: SkinPrefs 1.5 (7.12.2026) Amigatronics"
+Version:  .asciz "$VER: SkinPrefs 1.6 (19.12.2026) Amigatronics"
 GTName:   .asciz "gadtools.library"
 NilName:  .asciz "NIL:"
 RunCmd:   .asciz "Run >NIL: SkinPatch"
 WinTitle: .asciz "SkinPrefs - by Amigatronics"
-ScrTitle: .asciz "SkinPrefs 1.5 - Amigatronics"
-TxtCredit: .asciz "SkinPatch 1.5 by Amigatronics"
+ScrTitle: .asciz "SkinPrefs 1.6 - Amigatronics"
+TxtCredit: .asciz "SkinPatch 1.6 by Amigatronics"
 LogoDir:  .asciz "SYS:Prefs/Skins"
 LogoName: .asciz "SkinPatch.logo"
 TxtUpdate: .asciz "Check for updates"
@@ -1525,10 +1558,10 @@ TxtUpLatest: .asciz "You have the latest version (%s)."
 TxtUpNew: .asciz "A new version is available: %s\n(you have %s)\n\nGet it from Aminet (util/wb/SkinPatch.lha)\nor with Hangar."
 TxtUpFail: .asciz "Could not check for updates.\n\nIs the Amiga connected to the Internet\n(TCP/IP stack running)?"
 TxtUpOK:  .asciz "OK"
-MyVersion: .asciz "1.5"
+MyVersion: .asciz "1.6"
 BsdName:  .asciz "bsdsocket.library"
 AminetHost: .asciz "aminet.net"
-HttpReq:  .ascii "GET /util/wb/SkinPatch.readme HTTP/1.0\r\nHost: aminet.net\r\nUser-Agent: SkinPrefs/1.5 (AmigaOS)\r\nConnection: close\r\n\r\n"
+HttpReq:  .ascii "GET /util/wb/SkinPatch.readme HTTP/1.0\r\nHost: aminet.net\r\nUser-Agent: SkinPrefs/1.6 (AmigaOS)\r\nConnection: close\r\n\r\n"
 HttpReqEnd:
 	.byte 0
 VerKey:   .asciz "Version:"
@@ -1621,5 +1654,10 @@ Nodes:        .space 16*MAXSKINS
 NamePtrs:     .space 4*MAXSKINS
 NameBuf:      .space NAMELEN*MAXSKINS
 BankP:        .space BANK_SIZE
+CurBank:      .space 4              ; para render.s
+WBScreen:     .space 4
+Disabled:     .space 4
+ObjSem:       .space 48
+DirBuf:       .space 260
 LogoBank:     .space BANK_SIZE
 LogoYv:       .space 4
