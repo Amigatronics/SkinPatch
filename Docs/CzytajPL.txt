@@ -1,4 +1,4 @@
-SkinPatch 1.5 - skórki okien dla AmigaOS 3.x
+SkinPatch 1.6 - skórki okien dla AmigaOS 3.x
 ============================================
 
 Isra Ortuno (Gogeta) - Amigatronics
@@ -63,6 +63,10 @@ Uwagi
   - Je¶li inne programy zmieniaj± te same funkcje systemu po SkinPatch
     (VisualPrefs, MCP, TitleShadow...), SkinPatch nie mo¿e zostaæ
     zatrzymany i dzia³a do ponownego uruchomienia.
+  - Po zmianie wysoko¶ci paska lub ramki otwarte szuflady Workbencha s±
+    zamykane i otwierane ponownie z nowymi wymiarami (wymaga AmigaOS 3.5
+    lub nowszego). Okna programów zmieniaj± siê po ich zamkniêciu
+    i ponownym otwarciu.
   - Pe³na dokumentacja (po angielsku) jest w pliku ReadMe.txt.
 
 

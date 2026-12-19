@@ -1,4 +1,4 @@
-SkinPatch 1.5 - AmigaOS 3.x-ko leihoen azalak
+SkinPatch 1.6 - AmigaOS 3.x-ko leihoen azalak
 =============================================
 
 Isra Ortuño (Gogeta) - Amigatronics
@@ -66,6 +66,10 @@ Oharrak
   - Beste programa batzuek sistemaren funtzio berberak aldatzen badituzte
     SkinPatch-en ondoren (VisualPrefs, MCP, TitleShadow...), SkinPatch ezin
     da gelditu eta aktibo jarraitzen du berrabiarazi arte.
+  - Barraren altuera edo markoa aldatzean, Workbench-eko tiradera irekiak
+    itxi eta neurri berriekin berriro irekitzen dira (AmigaOS 3.5 edo
+    berriagoa behar da). Programen leihoak itxi eta berriro irekitzean
+    aldatzen dira.
   - Dokumentazio osoa (ingelesez) ReadMe.txt fitxategian dago.
 
 

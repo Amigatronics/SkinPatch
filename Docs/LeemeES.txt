@@ -1,4 +1,4 @@
-SkinPatch 1.5 - skins de ventanas para AmigaOS 3.x
+SkinPatch 1.6 - skins de ventanas para AmigaOS 3.x
 ==================================================
 
 Isra Ortuño (Gogeta) - Amigatronics
@@ -62,6 +62,10 @@ Notas
   - Si otros programas modifican las mismas funciones del sistema después
     que SkinPatch (VisualPrefs, MCP, TitleShadow...), SkinPatch no se puede
     detener y sigue activo hasta que reinicies.
+  - Al cambiar la altura de la barra o el marco, los cajones abiertos del
+    Workbench se cierran y se vuelven a abrir con las medidas nuevas (hace
+    falta AmigaOS 3.5 o posterior). Las ventanas de los programas cambian
+    cuando las cierras y las abres.
   - La documentación completa (en inglés) está en ReadMe.txt.
 
 

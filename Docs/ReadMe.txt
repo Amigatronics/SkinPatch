@@ -1,4 +1,4 @@
-SkinPatch 1.5 - window skins for AmigaOS 3.x
+SkinPatch 1.6 - window skins for AmigaOS 3.x
 ============================================
 
 Made by Isra Ortuño (Gogeta) - Amigatronics
@@ -30,6 +30,32 @@ Two skins are included:
               the active window, inactive windows as in Ofour
 
 
+What's new in 1.6
+-----------------
+  - new drawing engine: title bar, gadgets, frames, scroll arrows and
+    scroll bars are now drawn by code from a short text file with the
+    colours of the skin (the "recipe"), at the exact size of every
+    window. No more light boxes or dotted lines around the gadgets
+  - real colour gradients on 15 bit or deeper RTG screens; on native and
+    256 colour screens the nearest pens are used
+  - changing the title bar height or the frame width now takes effect at
+    once on open drawers: Workbench closes them and opens them again in
+    the same place (AmigaOS 3.5 or newer)
+  - the frame width also sets the right and bottom borders, with their
+    arrows and size gadget
+  - title bar gadgets change when you press them
+  - the iconify gadget of consoles and other programs gets the skin, and
+    the window menu gadget of MUI windows has an image of its own
+  - SkinPrefs draws its preview with the same engine
+  - less work for the system: the standard gadget images are no longer
+    drawn under the skin, and frames are copied in whole strips
+  - fixed: gadgets out of line in windows of some programs
+  - fixed: the installer showed parts of its first pages empty
+  - fixed: title drawn twice in windows with a separate inner area
+    (GimmeZeroZero)
+  - safer when the Workbench changes between RTG and native modes
+
+
 What's new in 1.5
 -----------------
   - AmigaOS 4 style border gadgets: the scroll arrows sit in small
@@ -45,6 +71,7 @@ What's new in 1.5
     could stay over the scroll arrows or the title bar gadgets
   - OfourBlack: the gadgets of inactive windows are light grey, like
     their frames
+
 
 What's new in 1.4
 -----------------
@@ -91,10 +118,26 @@ What's new in 1.1
   - new icons
 
 
+How it works
+------------
+SkinPatch is a skin engine of its own. It does not read or run MorphOS
+skins: it can only use them after they are converted (see "Skins").
+
+  1. When it starts, SkinPatch reads the recipe of the skin and mixes its
+     gradients.
+  2. The first time a size is needed (a title bar height, a frame width,
+     an arrow) it draws that piece once and keeps it in memory.
+  3. When the system draws a window gadget, SkinPatch copies its own
+     piece instead. Title bars and frames are painted the same way.
+
+Only the colours are stored, so every height looks sharp. Skins without
+a recipe still work with their IFF images, as in 1.5.
+
+
 Requirements
 ------------
-  - AmigaOS 3.0 or newer (tested on AmigaOS 3.2 / CaffeineOS in WinUAE
-    and on a real Amiga with AmigaOS 3.2.3 and PiStorm)
+  - AmigaOS 3.0 or newer (tested on AmigaOS 3.2.3 in WinUAE and
+    on a real Amiga with CaffeineOS and PiStorm)
   - any 68000 or better CPU
   - works on native and RTG (graphics card) screens
   - works with the Workbench and with Directory Opus listers
@@ -123,12 +166,11 @@ Open SYS:Prefs/SkinPrefs to choose:
 
   Skins             the skin to use, with a preview
   Title bar height  "Automatic" uses the height of your Workbench title
-                    bar; a number makes the title bars of new windows
-                    that tall (11 to 32), whatever the screen font
+                    bar; a number makes the title bars that tall (11 to
+                    32), whatever the screen font
   Enabled           uncheck it to turn SkinPatch off
   All screens       skin windows on every screen, not only Workbench
-  Frame             width of the window frames for windows opened from
-                    now on (default 8 pixels)
+  Frame             width of the window frames (default 8 pixels)
   Check for updates asks Aminet for the latest version; needs an
                     Internet connection and a running TCP/IP stack
                     (Roadshow, Miami, AmiTCP...)
@@ -137,6 +179,10 @@ Open SYS:Prefs/SkinPrefs to choose:
   Use     apply them until the next reboot
   Test    apply them and keep the window open
   Cancel  go back to the previous settings
+
+When the height or the frame changes, open drawers are closed and opened
+again in the same place (this needs AmigaOS 3.5 or newer). Windows of
+programs keep their size until you close and open them.
 
 SkinPrefs uses the language chosen in the installer (it is kept in
 ENVARC:SkinPatch.language). Run the installer again to change it. New
@@ -167,6 +213,23 @@ three frames side by side: [normal][pressed][inactive window].
   knobh.iff knobv.iff                        scroll bar knobs
   troughh.iff troughv.iff                    scroll bar tracks
 
+Recipes: a text file called "skin.recipe" in the drawer of the skin
+(next to the height sub-drawers). When it is there, SkinPatch draws the
+skin from it; the images are only used for the screen depth gadget.
+One "key=RRGGBB" per line, ";" starts a comment, all the keys are needed:
+
+  bar.top bar.bottom                        title bar and frame gradient
+  edge light shade                          outline, light and dark lines
+  symbol symbol.back outline                gadget symbols
+  knob.edge knob.top knob.bottom            scroll bar knobs and arrows
+  inactive.<any of the keys above>          the same, inactive window
+  pressed.close pressed.depth pressed.zoom  symbol colour when pressed
+  pressed.iconify
+  pressed.knob.top pressed.knob.bottom      knob and arrows when pressed
+
+To make your own colours, copy the drawer of a skin with another name,
+edit its skin.recipe in any text editor and choose it in SkinPrefs.
+
 Converting MorphOS skins: the drawer "Tools" holds mos2skin.py, a Python
 3 script (needs Pillow) that runs on a PC:
 
@@ -188,6 +251,8 @@ Notes
     is open; everything is given back to Workbench when it closes.
   - While a window is being resized, a little of the system frame can
     show for a moment next to the scroll arrows.
+  - After a drawer is opened again, icons without a saved position may
+    move: use "Snapshot" in the Workbench menus to keep them.
   - Some systems (for example CaffeineOS) draw an extra line inside the
     window around the scroll gadgets; SkinPatch leaves it alone because
     it belongs to the window contents.
@@ -198,6 +263,9 @@ Credits
 SkinPatch and SkinPrefs: Isra Ortuño (Gogeta) - Amigatronics, written
 in 68000 assembly with the help of Claude (Anthropic AI).
 Contact: amigatronics@amigatronics.com
+
+Beta testing: Oscar Raventos.
+Thanks also to Soy and Amiga Factory for trying it out.
 
 Ofour skin: (C) 2005 Oliver Hummel. An OS4 styled Intuition skin for
 MorphOS, "freely redistributable. You may use it for your own skin

@@ -1,4 +1,4 @@
-SkinPatch 1.5 - skins de xanelas para AmigaOS 3.x
+SkinPatch 1.6 - skins de xanelas para AmigaOS 3.x
 =================================================
 
 Isra Ortuño (Gogeta) - Amigatronics
@@ -63,6 +63,10 @@ Notas
   - Se outros programas modifican as mesmas funcións do sistema despois
     de SkinPatch (VisualPrefs, MCP, TitleShadow...), SkinPatch non se pode
     deter e segue activo ata que reinicies.
+  - Ao cambiar a altura da barra ou o marco, os caixóns abertos do
+    Workbench péchanse e vólvense abrir coas medidas novas (fai falta
+    AmigaOS 3.5 ou posterior). As xanelas dos programas cambian cando as
+    pechas e as volves abrir.
   - A documentación completa (en inglés) está en ReadMe.txt.
 
 
