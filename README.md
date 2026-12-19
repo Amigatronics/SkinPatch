@@ -4,7 +4,7 @@
 
 SkinPatch changes the look of the windows on the Workbench screen in the style of MorphOS skins. It comes with two skins: **Ofour**, an AmigaOS 4 styled skin by Oliver Hummel converted to work on AmigaOS 3.x, and **OfourBlack**, a dark version of it.
 
-- **Version:** 1.5
+- **Version:** 1.6
 - **Requires:** AmigaOS 3.0+, any 68000+ CPU
 - **Download:** [GitHub Releases](https://github.com/Amigatronics/SkinPatch/releases) · [Aminet (util/wb)](https://aminet.net/package/util/wb/SkinPatch) · [Hangar](https://hangar.freemem.space)
 
@@ -18,17 +18,28 @@ SkinPatch changes the look of the windows on the Workbench screen in the style o
 
 ## Features
 
-- **SkinPrefs:** preferences editor with preview, skin selection, title bar height (automatic or 11-32, it really sets the height of the title bars of new windows), frame width, "all screens" and "enabled"
+- **SkinPrefs:** preferences editor with preview, skin selection, title bar height (automatic or 11-32), frame width, "all screens" and "enabled"
 - Workbench window scroll arrows placed as in AmigaOS 4: square, above and to the left of the size gadget
-- Skins are plain IFF ILBM images, one drawer per title bar height
+- Skins are drawn by code from a text file with their colours (`skin.recipe`, easy to edit); skins made of IFF ILBM images still work
+- Real colour gradients on 15 bit or deeper RTG screens
 - Works on native (OCS/ECS/AGA) and RTG screens
 - Works with the Workbench and with Directory Opus listers
-- Changes are applied live from SkinPrefs, no reboot needed
-- Small: SkinPatch is about 53 KB, SkinPrefs about 19 KB
+- Changes are applied live from SkinPrefs, also to open drawers (AmigaOS 3.5 or newer)
+- Small: SkinPatch is about 70 KB, SkinPrefs about 30 KB
 - Installer script included; adds SkinPatch to `S:User-Startup`
 - SkinPrefs and installer in 9 languages (EN, ES, DE, IT, FR, PL, CA, EU, GL)
 - `Tools/mos2skin.py`: Python 3 converter for MorphOS skins (runs on PC)
 - Full source code (68000 assembly)
+
+## How it works
+
+SkinPatch is a skin engine of its own, not a MorphOS skin interpreter: MorphOS skins have to be converted first.
+
+1. When it starts, it reads the recipe of the skin (its colours) and mixes the gradients.
+2. The first time a size is needed (a title bar height, a frame width, an arrow) it draws that piece once and keeps it in memory.
+3. When the system draws a window gadget, SkinPatch copies its own piece instead. Title bars and frames are painted the same way.
+
+To make your own colours, copy the drawer of a skin with another name, edit its `skin.recipe` in any text editor and choose it in SkinPrefs. The keys are explained in [ReadMe.txt](Docs/ReadMe.txt).
 
 ## Installation
 
@@ -38,9 +49,23 @@ Unpack the archive and double-click **Install**. Read `ReadMe.txt` for details a
 
 SkinPatch patches `sysiclass`, `propgclass`, `SetWindowTitles`, `CloseWindow` and `(New)ModifyProp`. If other programs (VisualPrefs, MCP, TitleShadow...) patch the same functions after it, SkinPatch cannot be stopped safely and stays active until you reboot.
 
-Tested on AmigaOS 3.2 (CaffeineOS) and AmigaOS 3.2.3 (RTG) under WinUAE, and on a real Amiga with AmigaOS 3.2.3 and PiStorm.
+Tested on AmigaOS 3.2.3 under WinUAE and on a real Amiga with CaffeineOS and PiStorm.
 
 ## History
+
+**1.6**
+- New drawing engine: title bar, gadgets, frames, scroll arrows and scroll bars are now drawn by code from a short text file with the colours of the skin (the "recipe"), at the exact size of every window. No more light boxes or dotted lines around the gadgets
+- Real colour gradients on 15 bit or deeper RTG screens; on native and 256 colour screens the nearest pens are used
+- Changing the title bar height or the frame width now takes effect at once on open drawers: Workbench closes them and opens them again in the same place (AmigaOS 3.5 or newer)
+- The frame width also sets the right and bottom borders, with their arrows and size gadget
+- Title bar gadgets change when you press them
+- The iconify gadget of consoles and other programs gets the skin, and the window menu gadget of MUI windows has an image of its own
+- SkinPrefs draws its preview with the same engine
+- Less work for the system: the standard gadget images are no longer drawn under the skin, and frames are copied in whole strips
+- Fixed: gadgets out of line in windows of some programs
+- Fixed: the installer showed parts of its first pages empty
+- Fixed: title drawn twice in windows with a separate inner area (GimmeZeroZero)
+- Safer when the Workbench changes between RTG and native modes
 
 **1.5**
 - AmigaOS 4 style border gadgets: the scroll arrows sit in small boxes and the size gadget is an outlined triangle; on Workbench windows the arrows are placed as in AmigaOS 4 (square, above and to the left of the size gadget) and the right and bottom frames have the same width
@@ -82,6 +107,8 @@ SkinPatch and SkinPrefs by **Isra Ortuño (Gogeta) - Amigatronics**.
 Written in 68000 assembly with the help of Claude (Anthropic AI).
 
 [amigatronics.com](https://amigatronics.com) · [en.amigatronics.com](https://en.amigatronics.com) · amigatronics@amigatronics.com
+
+Beta testing: **Oscar Raventos**. Thanks also to **Soy** and **Amiga Factory** for trying it out.
 
 Ofour skin (C) 2005 Oliver Hummel. Freely redistributable Mailware: if you like it, send him a mail. Original ReadMe included. OfourBlack is a recoloured version of Ofour; all credit for the artwork goes to Oliver Hummel.
 
