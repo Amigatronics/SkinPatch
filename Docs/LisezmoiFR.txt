@@ -1,4 +1,4 @@
-SkinPatch 1.6 - skins de fenêtres pour AmigaOS 3.x
+SkinPatch 1.7 - skins de fenêtres pour AmigaOS 3.x
 ==================================================
 
 Isra Ortuño (Gogeta) - Amigatronics

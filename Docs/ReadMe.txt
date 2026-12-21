@@ -1,4 +1,4 @@
-SkinPatch 1.6 - window skins for AmigaOS 3.x
+SkinPatch 1.7 - window skins for AmigaOS 3.x
 ============================================
 
 Made by Isra Ortuño (Gogeta) - Amigatronics
@@ -28,6 +28,29 @@ Two skins are included:
               Hummel (see "Credits")
   OfourBlack  a dark version of Ofour: black title bar and frames on
               the active window, inactive windows as in Ofour
+
+
+What's new in 1.7
+-----------------
+  - the disk fill gauge no longer flickers: every pixel is drawn only
+    once
+  - the top corners of the frame are closed: the outline was missing
+    where the title bar meets the side frames
+  - window titles use the screen font, like Intuition, so they no longer
+    change font for a moment when you press a gadget
+  - titles are drawn off screen and copied in one go, so they no longer
+    flicker
+  - the extra title bar gadgets of MUI windows get the skin: the window
+    menu gadget keeps its own image and the others show their MUI symbol
+    in the style of the skin
+  - text gadgets drawn as images in the title bar of some programs get
+    the skin bar
+  - the size gadget fills the right border when the border is wider
+    than the arrows (thin frames, IControl "square proportional look"),
+    and the vertical scroll bar is centred in the border
+  - fixed: changing the IControl appearance settings while SkinPatch was
+    running could crash the system
+  - fixed: some memory was not freed when quitting SkinPatch
 
 
 What's new in 1.6
@@ -264,8 +287,8 @@ SkinPatch and SkinPrefs: Isra Ortuño (Gogeta) - Amigatronics, written
 in 68000 assembly with the help of Claude (Anthropic AI).
 Contact: amigatronics@amigatronics.com
 
-Beta testing: Oscar Raventos.
-Thanks also to Soy and Amiga Factory for trying it out.
+Beta testing: Oscar Raventos, Soy and Miguel Ángel C.
+Thanks also to Amiga Factory for trying it out.
 
 Ofour skin: (C) 2005 Oliver Hummel. An OS4 styled Intuition skin for
 MorphOS, "freely redistributable. You may use it for your own skin

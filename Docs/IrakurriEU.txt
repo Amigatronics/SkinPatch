@@ -1,4 +1,4 @@
-SkinPatch 1.6 - AmigaOS 3.x-ko leihoen azalak
+SkinPatch 1.7 - AmigaOS 3.x-ko leihoen azalak
 =============================================
 
 Isra Ortuño (Gogeta) - Amigatronics

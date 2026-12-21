@@ -1,4 +1,4 @@
-SkinPatch 1.6 - skórki okien dla AmigaOS 3.x
+SkinPatch 1.7 - skórki okien dla AmigaOS 3.x
 ============================================
 
 Isra Ortuno (Gogeta) - Amigatronics

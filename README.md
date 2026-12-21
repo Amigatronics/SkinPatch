@@ -4,7 +4,7 @@
 
 SkinPatch changes the look of the windows on the Workbench screen in the style of MorphOS skins. It comes with two skins: **Ofour**, an AmigaOS 4 styled skin by Oliver Hummel converted to work on AmigaOS 3.x, and **OfourBlack**, a dark version of it.
 
-- **Version:** 1.6
+- **Version:** 1.7
 - **Requires:** AmigaOS 3.0+, any 68000+ CPU
 - **Download:** [GitHub Releases](https://github.com/Amigatronics/SkinPatch/releases) · [Aminet (util/wb)](https://aminet.net/package/util/wb/SkinPatch) · [Hangar](https://hangar.freemem.space)
 
@@ -52,6 +52,17 @@ SkinPatch patches `sysiclass`, `propgclass`, `SetWindowTitles`, `CloseWindow` an
 Tested on AmigaOS 3.2.3 under WinUAE and on a real Amiga with CaffeineOS and PiStorm.
 
 ## History
+
+**1.7**
+- The disk fill gauge no longer flickers: every pixel is drawn only once
+- The top corners of the frame are closed: the outline was missing where the title bar meets the side frames
+- Window titles use the screen font, like Intuition, so they no longer change font for a moment when you press a gadget
+- Titles are drawn off screen and copied in one go, so they no longer flicker
+- The extra title bar gadgets of MUI windows get the skin: the window menu gadget keeps its own image and the others show their MUI symbol in the style of the skin
+- Text gadgets drawn as images in the title bar of some programs get the skin bar
+- The size gadget fills the right border when the border is wider than the arrows (thin frames, IControl "square proportional look"), and the vertical scroll bar is centred in the border
+- Fixed: changing the IControl appearance settings while SkinPatch was running could crash the system
+- Fixed: some memory was not freed when quitting SkinPatch
 
 **1.6**
 - New drawing engine: title bar, gadgets, frames, scroll arrows and scroll bars are now drawn by code from a short text file with the colours of the skin (the "recipe"), at the exact size of every window. No more light boxes or dotted lines around the gadgets
@@ -108,7 +119,7 @@ Written in 68000 assembly with the help of Claude (Anthropic AI).
 
 [amigatronics.com](https://amigatronics.com) · [en.amigatronics.com](https://en.amigatronics.com) · amigatronics@amigatronics.com
 
-Beta testing: **Oscar Raventos**. Thanks also to **Soy** and **Amiga Factory** for trying it out.
+Beta testing: **Oscar Raventos**, **Soy** and **Miguel Ángel C**. Thanks also to **Amiga Factory** for trying it out.
 
 Ofour skin (C) 2005 Oliver Hummel. Freely redistributable Mailware: if you like it, send him a mail. Original ReadMe included. OfourBlack is a recoloured version of Ofour; all credit for the artwork goes to Oliver Hummel.
 
