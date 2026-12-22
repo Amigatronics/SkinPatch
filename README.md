@@ -128,3 +128,5 @@ AmigaOS is a trademark of Hyperion Entertainment. MorphOS is a trademark of the 
 ## License
 
 SkinPatch and SkinPrefs are released under the [MIT License](LICENSE). The Ofour and OfourBlack skins keep their own terms (see above).
+
+<a href="https://ko-fi.com/amigatronics"><img src="https://amigatronics.com/wp-content/uploads/2026/12/kofi-buy-us-a-coffee.png" alt="Buy us a coffee at ko-fi.com" height="36"></a>
